@@ -1,0 +1,908 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>IATA Hava Kargo Ücret Hesaplayıcı</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-2: #273549;
+      --border: #334155;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-dark: #0284c7;
+      --success: #22c55e;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --radius: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 16px;
+    }
+
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .title-group h1 {
+      margin: 0;
+      font-size: 1.4rem;
+      letter-spacing: -0.01em;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .title-group p {
+      margin: 3px 0 0;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .preset-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: none;
+      border-radius: 10px;
+      font-weight: 600;
+      transition: transform 0.08s ease, background 0.15s ease, opacity 0.15s ease;
+    }
+
+    button:active {
+      transform: scale(0.97);
+    }
+
+    .btn-preset {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 9px 14px;
+      font-size: 0.85rem;
+    }
+
+    .btn-preset:hover {
+      background: #334155;
+    }
+
+    .btn-preset.primary {
+      background: var(--accent-dark);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .btn-preset.danger {
+      background: rgba(239, 68, 68, 0.14);
+      border-color: rgba(239, 68, 68, 0.4);
+      color: #fca5a5;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: 18px;
+      align-items: start;
+    }
+
+    @media (max-width: 860px) {
+      .grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      margin-bottom: 16px;
+    }
+
+    .card h2 {
+      margin: 0 0 14px;
+      font-size: 1rem;
+      color: var(--accent);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .form-row.three {
+      grid-template-columns: repeat(3, 1fr);
+    }
+
+    @media (max-width: 520px) {
+      .form-row, .form-row.three {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    label {
+      font-size: 0.8rem;
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    input, select {
+      width: 100%;
+      background: #0f172a;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.95rem;
+      font-family: inherit;
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+
+    input:focus, select:focus {
+      border-color: var(--accent);
+    }
+
+    .input-group {
+      display: flex;
+      gap: 8px;
+    }
+
+    .input-group input {
+      flex: 1;
+    }
+
+    .input-group select {
+      width: 96px;
+      flex-shrink: 0;
+    }
+
+    .dynamic-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .dim-row, .rate-row {
+      display: grid;
+      gap: 8px;
+      align-items: center;
+      background: rgba(15, 23, 42, 0.55);
+      padding: 8px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+
+    .dim-row {
+      grid-template-columns: 1fr 1fr 1fr 0.8fr 38px;
+    }
+
+    .rate-row {
+      grid-template-columns: 1fr 1fr 38px;
+    }
+
+    .dim-row input, .rate-row input {
+      padding: 8px 9px;
+      font-size: 0.9rem;
+    }
+
+    .btn-icon {
+      width: 36px;
+      height: 36px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 9px;
+      background: rgba(239, 68, 68, 0.15);
+      color: #fca5a5;
+      font-size: 1.1rem;
+    }
+
+    .btn-add {
+      background: rgba(56, 189, 248, 0.14);
+      color: var(--accent);
+      border: 1px dashed rgba(56, 189, 248, 0.45);
+      padding: 9px 12px;
+      font-size: 0.85rem;
+      width: 100%;
+    }
+
+    .btn-add:hover {
+      background: rgba(56, 189, 248, 0.22);
+    }
+
+    .hint {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    /* Results side */
+    .summary-card {
+      background: linear-gradient(145deg, #1e293b 0%, #0f172a 100%);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      border-radius: var(--radius);
+      padding: 18px;
+      margin-bottom: 16px;
+    }
+
+    .route-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.16);
+      color: var(--accent);
+      margin-bottom: 10px;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-left: 6px;
+    }
+
+    .status-pill.normal {
+      background: rgba(34, 197, 94, 0.15);
+      color: #86efac;
+    }
+
+    .status-pill.val {
+      background: rgba(245, 158, 11, 0.2);
+      color: #fcd34d;
+    }
+
+    .total-box {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 14px 16px;
+      background: rgba(56, 189, 248, 0.1);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      border-radius: 12px;
+      margin: 12px 0 14px;
+    }
+
+    .total-label {
+      font-size: 0.85rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .total-value {
+      font-size: 1.8rem;
+      font-weight: 800;
+      color: #fff;
+      letter-spacing: -0.02em;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    .kpi {
+      background: rgba(15, 23, 42, 0.65);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+
+    .kpi .k-label {
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+
+    .kpi .k-val {
+      font-size: 1.05rem;
+      font-weight: 700;
+      margin-top: 2px;
+    }
+
+    .kpi .k-sub {
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .steps-box {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .step {
+      background: rgba(15, 23, 42, 0.6);
+      border-left: 3px solid var(--accent);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 0.88rem;
+    }
+
+    .step-title {
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 4px;
+      font-size: 0.86rem;
+    }
+
+    .step-body {
+      color: #cbd5e1;
+      font-size: 0.84rem;
+      white-space: pre-line;
+    }
+
+    .btn-copy {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      font-size: 0.78rem;
+    }
+
+    .btn-copy.copied {
+      background: rgba(34, 197, 94, 0.2);
+      border-color: var(--success);
+      color: #86efac;
+    }
+
+    .col-headers {
+      display: grid;
+      gap: 8px;
+      font-size: 0.74rem;
+      color: var(--muted);
+      padding: 0 8px 4px;
+    }
+
+    .col-headers.dim {
+      grid-template-columns: 1fr 1fr 1fr 0.8fr 38px;
+    }
+
+    .col-headers.rate {
+      grid-template-columns: 1fr 1fr 38px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="title-group">
+        <h1>✈ IATA Hava Kargo Ücret Hesaplayıcı</h1>
+        <p>TACT / GCR / VAL / Breakpoint / Valuation Charge (Çevrimdışı Çalışır)</p>
+      </div>
+      <div class="preset-bar">
+        <button class="btn-preset primary" onclick="loadPreset('hkg')">Örnek: IST–HKG</button>
+        <button class="btn-preset" onclick="loadPreset('fra')">Örnek: IST–FRA</button>
+        <button class="btn-preset danger" onclick="clearForm()">Temizle</button>
+      </div>
+    </header>
+
+    <div class="grid">
+      <!-- SOL PANEL: GİRDİLER -->
+      <div>
+        <div class="card">
+          <h2>1. Gönderi ve Ağırlık Bilgileri</h2>
+          <div class="form-row">
+            <div class="field">
+              <label for="rota">Rota (Kalkış – Varış)</label>
+              <input id="rota" type="text" placeholder="Örn: IST - HKG" oninput="calculate()" />
+            </div>
+            <div class="field">
+              <label for="grossWeight">Brüt Ağırlık (GW - kg)</label>
+              <input id="grossWeight" type="number" step="0.01" min="0" placeholder="Örn: 2.7" oninput="calculate()" />
+            </div>
+          </div>
+
+          <label style="display:block; margin: 10px 0 6px;">Hacimsel Ağırlık (Opsiyonel — cm cinsinden boyutlar)</label>
+          <div id="dimHeaders" class="col-headers dim" style="display:none;">
+            <span>En (cm)</span><span>Boy (cm)</span><span>Yük. (cm)</span><span>Adet</span><span></span>
+          </div>
+          <div id="dimList" class="dynamic-list"></div>
+          <button class="btn-add" type="button" onclick="addDimRow()">+ Parça Boyutu Ekle (En × Boy × Yükseklik)</button>
+          <div class="hint">IATA hacim böleni: 6.000 cm³/kg. Boyut girilmezse doğrudan Brüt Ağırlık esas alınır.</div>
+        </div>
+
+        <div class="card">
+          <h2>2. Tarife Tablosu (TACT Rates)</h2>
+          <div class="form-row three">
+            <div class="field">
+              <label for="tariffCurrency">Tarife Para Birimi</label>
+              <select id="tariffCurrency" onchange="calculate()">
+                <option value="EUR">EUR (€)</option>
+                <option value="USD">USD ($)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="rateM">Minimum (M)</label>
+              <input id="rateM" type="number" step="0.01" min="0" placeholder="55.00" oninput="calculate()" />
+            </div>
+            <div class="field">
+              <label for="rateN">Normal (N / &lt;45 kg)</label>
+              <input id="rateN" type="number" step="0.01" min="0" placeholder="12.25" oninput="calculate()" />
+            </div>
+          </div>
+
+          <label style="display:block; margin: 10px 0 6px;">Miktar İndirim Dilimleri (Q Rates — +45, +100, +500 vb.)</label>
+          <div class="col-headers rate">
+            <span>Ağırlık Dilimi (kg)</span><span>Birim Ücret (/kg)</span><span></span>
+          </div>
+          <div id="rateList" class="dynamic-list"></div>
+          <button class="btn-add" type="button" onclick="addRateRow()">+ Ağırlık Dilimi Ekle</button>
+        </div>
+
+        <div class="card">
+          <h2>3. Değer Beyanı (DVC), Kur &amp; Sorumluluk Limiti</h2>
+          <div class="form-row">
+            <div class="field">
+              <label for="dvc">Beyan Edilen Değer (DVC — NVD için 0)</label>
+              <div class="input-group">
+                <input id="dvc" type="number" step="0.01" min="0" placeholder="1450.00" oninput="calculate()" />
+                <select id="dvcCurrency" onchange="calculate()">
+                  <option value="USD">USD</option>
+                  <option value="EUR">EUR</option>
+                </select>
+              </div>
+            </div>
+            <div class="field">
+              <label for="eurUsd">EUR / USD Kuru (1 EUR = ? USD)</label>
+              <input id="eurUsd" type="number" step="0.00001" min="0.0001" oninput="calculate()" />
+            </div>
+          </div>
+          <div class="form-row three">
+            <div class="field">
+              <label for="liabilityLimit">Sorumluluk Limiti (USD/kg)</label>
+              <input id="liabilityLimit" type="number" step="0.01" min="0" oninput="calculate()" />
+            </div>
+            <div class="field">
+              <label for="valMultiplier">VAL Çarpanı (%200 = 2)</label>
+              <input id="valMultiplier" type="number" step="0.1" min="1" value="2" oninput="calculate()" />
+            </div>
+            <div class="field">
+              <label for="otherCharges">Ek Ücretler (Opsiyonel)</label>
+              <input id="otherCharges" type="number" step="0.01" min="0" value="0" placeholder="0.00" oninput="calculate()" />
+            </div>
+          </div>
+          <div class="hint">17 SDR = 20,84 USD/kg varsayılan olarak ayarlıdır. Değer ücreti oranı %0,75 (0,0075) olarak uygulanır.</div>
+        </div>
+      </div>
+
+      <!-- SAĞ PANEL: SONUÇLAR -->
+      <div>
+        <div class="summary-card">
+          <div>
+            <span class="route-badge" id="outRoute">IST – HKG</span>
+            <span class="status-pill normal" id="outValBadge">Normal GCR</span>
+          </div>
+
+          <div class="total-box">
+            <span class="total-label">GENEL TOPLAM</span>
+            <span class="total-value" id="outTotal">0.00 EUR</span>
+          </div>
+
+          <div class="kpi-grid">
+            <div class="kpi">
+              <div class="k-label">Chargeable Weight (CW)</div>
+              <div class="k-val" id="outCW">0.0 kg</div>
+              <div class="k-sub" id="outWeightDetail">GW: 0 kg | VW: —</div>
+            </div>
+            <div class="kpi">
+              <div class="k-label">Weight Charge (WC)</div>
+              <div class="k-val" id="outWC">0.00 EUR</div>
+              <div class="k-sub" id="outRateApplied">—</div>
+            </div>
+            <div class="kpi">
+              <div class="k-label">Valuation Charge (VC)</div>
+              <div class="k-val" id="outVC">0.00 EUR</div>
+              <div class="k-sub" id="outVCUsd">0.00 USD</div>
+            </div>
+            <div class="kpi">
+              <div class="k-label">VAL Kontrolü (Brüt)</div>
+              <div class="k-val" id="outValPerKg">NVD</div>
+              <div class="k-sub" id="outValStatus">Eşik: 1.000 USD/kg</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>
+            <span>Adım Adım Sınav Çözümü</span>
+            <button id="copyBtn" class="btn-copy" type="button" onclick="copySteps()">Kopyala</button>
+          </h2>
+          <div id="stepsContainer" class="steps-box"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function roundHalfKg(w) {
+      if (w <= 0) return 0;
+      return Math.ceil(Number(w.toFixed(6)) * 2) / 2;
+    }
+
+    function fmt(num, dec = 2) {
+      return Number(num).toLocaleString('tr-TR', {
+        minimumFractionDigits: dec,
+        maximumFractionDigits: dec
+      });
+    }
+
+    function addDimRow(l = '', w = '', h = '', pcs = 1) {
+      const list = document.getElementById('dimList');
+      const row = document.createElement('div');
+      row.className = 'dim-row';
+      row.innerHTML = `
+        <input type="number" step="0.1" min="0" placeholder="En" value="${l}" oninput="calculate()" />
+        <input type="number" step="0.1" min="0" placeholder="Boy" value="${w}" oninput="calculate()" />
+        <input type="number" step="0.1" min="0" placeholder="Yük." value="${h}" oninput="calculate()" />
+        <input type="number" step="1" min="1" placeholder="Adet" value="${pcs}" oninput="calculate()" />
+        <button type="button" class="btn-icon" title="Sil" onclick="this.parentElement.remove(); updateDimHeaders(); calculate();">×</button>
+      `;
+      list.appendChild(row);
+      updateDimHeaders();
+      calculate();
+    }
+
+    function updateDimHeaders() {
+      const count = document.getElementById('dimList').children.length;
+      document.getElementById('dimHeaders').style.display = count > 0 ? 'grid' : 'none';
+    }
+
+    function addRateRow(weight = '', rate = '') {
+      const list = document.getElementById('rateList');
+      const row = document.createElement('div');
+      row.className = 'rate-row';
+      row.innerHTML = `
+        <input type="number" step="1" min="1" placeholder="Örn: 45" value="${weight}" oninput="calculate()" />
+        <input type="number" step="0.01" min="0" placeholder="Örn: 9.19" value="${rate}" oninput="calculate()" />
+        <button type="button" class="btn-icon" title="Sil" onclick="this.parentElement.remove(); calculate();">×</button>
+      `;
+      list.appendChild(row);
+      calculate();
+    }
+
+    function loadPreset(type) {
+      document.getElementById('dimList').innerHTML = '';
+      document.getElementById('rateList').innerHTML = '';
+      document.getElementById('otherCharges').value = '0';
+      document.getElementById('valMultiplier').value = '2';
+      document.getElementById('eurUsd').value = '1.08644';
+      document.getElementById('liabilityLimit').value = '20.84';
+
+      if (type === 'hkg') {
+        document.getElementById('rota').value = 'IST - HKG';
+        document.getElementById('grossWeight').value = '2.7';
+        document.getElementById('tariffCurrency').value = 'EUR';
+        document.getElementById('rateM').value = '55.00';
+        document.getElementById('rateN').value = '12.25';
+        addRateRow(45, 9.19);
+        addRateRow(500, 6.14);
+        document.getElementById('dvc').value = '1450.00';
+        document.getElementById('dvcCurrency').value = 'USD';
+      } else if (type === 'fra') {
+        document.getElementById('rota').value = 'IST - FRA';
+        document.getElementById('grossWeight').value = '1.8';
+        addDimRow(25, 25, 25, 1);
+        document.getElementById('tariffCurrency').value = 'EUR';
+        document.getElementById('rateM').value = '50.00';
+        document.getElementById('rateN').value = '10.00';
+        addRateRow(45, 8.00);
+        document.getElementById('dvc').value = '450.00';
+        document.getElementById('dvcCurrency').value = 'EUR';
+      }
+      updateDimHeaders();
+      calculate();
+    }
+
+    function clearForm() {
+      document.getElementById('rota').value = '';
+      document.getElementById('grossWeight').value = '';
+      document.getElementById('dimList').innerHTML = '';
+      document.getElementById('rateM').value = '';
+      document.getElementById('rateN').value = '';
+      document.getElementById('rateList').innerHTML = '';
+      document.getElementById('dvc').value = '0';
+      document.getElementById('otherCharges').value = '0';
+      updateDimHeaders();
+      calculate();
+    }
+
+    let lastPlainText = '';
+
+    function calculate() {
+      const rota = document.getElementById('rota').value.trim() || 'ROTA BELİRTİLMEDİ';
+      const gw = parseFloat(document.getElementById('grossWeight').value) || 0;
+      const cur = document.getElementById('tariffCurrency').value;
+      const rateM = parseFloat(document.getElementById('rateM').value) || 0;
+      const rateN = parseFloat(document.getElementById('rateN').value) || 0;
+      const dvc = parseFloat(document.getElementById('dvc').value) || 0;
+      const dvcCur = document.getElementById('dvcCurrency').value;
+      const eurUsd = parseFloat(document.getElementById('eurUsd').value) || 1.08644;
+      const limitPerKg = parseFloat(document.getElementById('liabilityLimit').value) || 20.84;
+      const valMult = parseFloat(document.getElementById('valMultiplier').value) || 2;
+      const otherCharges = parseFloat(document.getElementById('otherCharges').value) || 0;
+
+      // 1. Hacimsel Ağırlık
+      let totalVol = 0;
+      let hasDims = false;
+      const dimRows = document.querySelectorAll('#dimList .dim-row');
+      const dimDescs = [];
+      dimRows.forEach(row => {
+        const inputs = row.querySelectorAll('input');
+        const l = parseFloat(inputs[0].value) || 0;
+        const w = parseFloat(inputs[1].value) || 0;
+        const h = parseFloat(inputs[2].value) || 0;
+        const pcs = parseFloat(inputs[3].value) || 1;
+        if (l > 0 && w > 0 && h > 0 && pcs > 0) {
+          hasDims = true;
+          totalVol += l * w * h * pcs;
+          dimDescs.push(`${pcs} adet × (${l}×${w}×${h} cm)`);
+        }
+      });
+
+      const vw = hasDims ? totalVol / 6000 : 0;
+      const baseWeight = Math.max(gw, vw);
+      const cw = roundHalfKg(baseWeight);
+
+      // 2. VAL Kontrolü
+      const dvcUsd = dvcCur === 'EUR' ? dvc * eurUsd : dvc;
+      const valPerKg = (gw > 0 && dvcUsd > 0) ? (dvcUsd / gw) : 0;
+      const isVal = valPerKg >= 1000;
+
+      // 3. Q Dilimleri
+      const breaks = [];
+      document.querySelectorAll('#rateList .rate-row').forEach(row => {
+        const inputs = row.querySelectorAll('input');
+        const minW = parseFloat(inputs[0].value) || 0;
+        const r = parseFloat(inputs[1].value) || 0;
+        if (minW > 0 && r > 0) breaks.push({ weight: minW, rate: r });
+      });
+      breaks.sort((a, b) => a.weight - b.weight);
+
+      // 4. Weight Charge
+      let wc = 0;
+      let wcDesc = '—';
+      let wcStepText = '';
+
+      if (cw > 0) {
+        if (isVal) {
+          const valRate = rateN * valMult;
+          const valMin = rateM * valMult;
+          const rawValWc = cw * valRate;
+          if (rawValWc < valMin) {
+            wc = valMin;
+            wcDesc = `VAL Minimum (${fmt(valMin)} ${cur})`;
+            wcStepText = `VAL kargoda Q indirimleri uygulanmaz; N tarifesi ve M ücreti ×${valMult} alınır.\n` +
+              `Hesaplanan: ${fmt(cw, 1)} kg × ${fmt(valRate)} ${cur}/kg = ${fmt(rawValWc)} ${cur}\n` +
+              `${fmt(rawValWc)} < VAL Min (${fmt(valMin)} ${cur}) → Weight Charge = ${fmt(wc)} ${cur}`;
+          } else {
+            wc = rawValWc;
+            wcDesc = `VAL (%${Math.round(valMult * 100)} N: ${fmt(valRate)}/kg)`;
+            wcStepText = `VAL kargoda N tarifesi ×${valMult} uygulanır (${fmt(valRate)} ${cur}/kg).\n` +
+              `${fmt(cw, 1)} kg × ${fmt(valRate)} = ${fmt(wc)} ${cur} (VAL Min: ${fmt(valMin)} ${cur})`;
+          }
+        } else {
+          let activeRate = rateN;
+          let activeLabel = `N (${fmt(rateN)}/kg)`;
+          for (const b of breaks) {
+            if (cw >= b.weight) {
+              activeRate = b.rate;
+              activeLabel = `Q${b.weight} (${fmt(b.rate)}/kg)`;
+            }
+          }
+
+          let bestCost = cw * activeRate;
+          let bestLabel = `${fmt(cw, 1)} kg × ${activeLabel}`;
+          let bpNote = '';
+
+          // Breakpoint kontrolü
+          for (const b of breaks) {
+            if (b.weight > cw) {
+              const nextCost = b.weight * b.rate;
+              if (nextCost < bestCost) {
+                bpNote = `\nBreakpoint Avantajı: ${fmt(cw, 1)} kg × ${fmt(activeRate)} = ${fmt(cw * activeRate)} ${cur} yerine üst dilim ${b.weight} kg × ${fmt(b.rate)} = ${fmt(nextCost)} ${cur} daha ucuz!`;
+                bestCost = nextCost;
+                bestLabel = `Breakpoint → ${b.weight} kg × Q${b.weight}`;
+              }
+            }
+          }
+
+          if (bestCost < rateM) {
+            wc = rateM;
+            wcDesc = `Minimum (M = ${fmt(rateM)} ${cur})`;
+            wcStepText = `Hesaplanan (${bestLabel}) = ${fmt(bestCost)} ${cur}\n` +
+              `${fmt(bestCost)} ${cur} < Minimum M (${fmt(rateM)} ${cur}) → Minimum Ücret uygulanır: ${fmt(wc)} ${cur}`;
+          } else {
+            wc = bestCost;
+            wcDesc = bestLabel;
+            wcStepText = `${bestLabel} = ${fmt(wc)} ${cur}${bpNote}`;
+          }
+        }
+      } else {
+        wcStepText = 'Brüt ağırlık girildiğinde ağırlık ücreti hesaplanır.';
+      }
+
+      wc = Math.round(wc * 100) / 100;
+
+      // 5. Valuation Charge
+      let vcUsd = 0;
+      let vcCur = 0;
+      let vcStepText = '';
+
+      if (dvcUsd > 0 && gw > 0) {
+        const liabilityTotal = gw * limitPerKg;
+        const excess = dvcUsd - liabilityTotal;
+        if (excess > 0) {
+          vcUsd = Math.round(excess * 0.0075 * 100) / 100;
+          vcCur = cur === 'EUR' ? Math.round((vcUsd / eurUsd) * 100) / 100 : vcUsd;
+          vcStepText = `Sorumluluk Limiti (gerçek brüt ile): ${fmt(gw)} kg × ${fmt(limitPerKg)} USD/kg = ${fmt(liabilityTotal)} USD\n` +
+            `Limiti Aşan Değer: ${fmt(dvcUsd)} − ${fmt(liabilityTotal)} = ${fmt(excess)} USD\n` +
+            `VC (%0,75): ${fmt(excess)} × 0,0075 = ${fmt(vcUsd)} USD` +
+            (cur === 'EUR' ? `\nEUR Karşılığı: ${fmt(vcUsd)} ÷ ${eurUsd} = ${fmt(vcCur)} EUR` : '');
+        } else {
+          vcStepText = `DVC (${fmt(dvcUsd)} USD) sorumluluk limitini (${fmt(liabilityTotal)} USD) aşmadığı için VC = 0,00 ${cur}.`;
+        }
+      } else {
+        vcStepText = 'Değer beyanı (DVC) yapılmadığı için (NVD) Valuation Charge = 0,00.';
+      }
+
+      const total = Math.round((wc + vcCur + otherCharges) * 100) / 100;
+
+      // UI Güncelle
+      document.getElementById('outRoute').textContent = rota;
+      const badge = document.getElementById('outValBadge');
+      if (dvcUsd <= 0) {
+        badge.textContent = 'NVD / Normal GCR';
+        badge.className = 'status-pill normal';
+      } else if (isVal) {
+        badge.textContent = 'VAL – Değerli Kargo';
+        badge.className = 'status-pill val';
+      } else {
+        badge.textContent = 'Normal GCR';
+        badge.className = 'status-pill normal';
+      }
+
+      document.getElementById('outTotal').textContent = `${fmt(total)} ${cur}`;
+      document.getElementById('outCW').textContent = `${fmt(cw, 1)} kg`;
+      document.getElementById('outWeightDetail').textContent = hasDims
+        ? `GW: ${fmt(gw)} kg | VW: ${fmt(vw, 3)} kg`
+        : `GW: ${fmt(gw)} kg | Boyut yok`;
+      document.getElementById('outWC').textContent = `${fmt(wc)} ${cur}`;
+      document.getElementById('outRateApplied').textContent = wcDesc;
+      document.getElementById('outVC').textContent = `${fmt(vcCur)} ${cur}`;
+      document.getElementById('outVCUsd').textContent = `${fmt(vcUsd)} USD`;
+      document.getElementById('outValPerKg').textContent = (dvcUsd > 0 && gw > 0) ? `${fmt(valPerKg)} USD/kg` : 'NVD';
+      document.getElementById('outValStatus').textContent = (dvcUsd > 0 && gw > 0)
+        ? (isVal ? '≥ 1.000 USD/kg → VAL' : '< 1.000 USD/kg → VAL değil')
+        : 'Eşik: 1.000 USD/kg';
+
+      // Adımlar
+      const steps = [
+        {
+          title: '1) Ücretlendirilebilir Ağırlık (Chargeable Weight – CW)',
+          body: hasDims
+            ? `Ölçüler: ${dimDescs.join(' + ')}\nHacimsel Ağırlık (VW) = ${fmt(totalVol, 0)} ÷ 6.000 = ${fmt(vw, 3)} kg\nBrüt Ağırlık (GW) = ${fmt(gw)} kg → Büyük olan: ${fmt(baseWeight, 3)} kg\n0,5 kg yukarı yuvarlama → CW = ${fmt(cw, 1)} kg`
+            : `Boyut bilgisi yok; brüt ağırlık esas alınır (${fmt(gw)} kg).\n0,5 kg yukarı yuvarlama → CW = ${fmt(cw, 1)} kg`
+        },
+        {
+          title: '2) Değerli Kargo (VAL) Kontrolü',
+          body: (dvcUsd > 0 && gw > 0)
+            ? (dvcCur === 'EUR' ? `DVC (USD) = ${fmt(dvc)} EUR × ${eurUsd} = ${fmt(dvcUsd)} USD\n` : `DVC = ${fmt(dvcUsd)} USD\n`) +
+              `Birim Değer = ${fmt(dvcUsd)} ÷ ${fmt(gw)} kg = ${fmt(valPerKg)} USD/kg\n` +
+              (isVal ? '≥ 1.000 USD/kg olduğu için DEĞERLİ KARGO (VAL) uygulanır.' : '< 1.000 USD/kg olduğu için VAL değildir (Normal GCR).')
+            : 'NVD (Değer beyanı yok) → Normal GCR.'
+        },
+        {
+          title: '3) Ağırlık Ücreti (Weight Charge – WC)',
+          body: wcStepText
+        },
+        {
+          title: '4) Değer Ücreti (Valuation Charge – VC)',
+          body: vcStepText
+        },
+        {
+          title: '5) Genel Toplam',
+          body: otherCharges > 0
+            ? `WC (${fmt(wc)}) + VC (${fmt(vcCur)}) + Ek Ücret (${fmt(otherCharges)}) = ${fmt(total)} ${cur}`
+            : `WC (${fmt(wc)} ${cur}) + VC (${fmt(vcCur)} ${cur}) = ${fmt(total)} ${cur}`
+        }
+      ];
+
+      const container = document.getElementById('stepsContainer');
+      container.innerHTML = steps.map(s => `
+        <div class="step">
+          <div class="step-title">${s.title}</div>
+          <div class="step-body">${s.body}</div>
+        </div>
+      `).join('');
+
+      lastPlainText = `=== ${rota} HAVA KARGO HESAPLAMASI ===\n\n` +
+        steps.map(s => `${s.title}\n${s.body}`).join('\n\n');
+    }
+
+    function copySteps() {
+      const btn = document.getElementById('copyBtn');
+      const done = () => {
+        btn.textContent = 'Kopyalandı ✓';
+        btn.classList.add('copied');
+        setTimeout(() => {
+          btn.textContent = 'Kopyala';
+          btn.classList.remove('copied');
+        }, 1800);
+      };
+
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(lastPlainText).then(done).catch(() => fallbackCopy(done));
+      } else {
+        fallbackCopy(done);
+      }
+    }
+
+    function fallbackCopy(cb) {
+      const ta = document.createElement('textarea');
+      ta.value = lastPlainText;
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); } catch (e) {}
+      document.body.removeChild(ta);
+      cb();
+    }
+
+    // Başlangıçta tahtadaki IST-HKG sorusunu yükle
+    loadPreset('hkg');
+  </script>
+</body>
+</html>
