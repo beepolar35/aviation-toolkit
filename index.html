@@ -3,12 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>IATA Hava Kargo Ücret Hesaplayıcı</title>
+  <title>Aviation Toolkit — IATA Hava Kargo & Operasyon Asistanı</title>
   <style>
     :root {
-      --bg: #0f172a;
-      --surface: #1e293b;
-      --surface-2: #273549;
+      --bg: #0b1120;
+      --surface: #151f32;
+      --surface-2: #1e293b;
       --border: #334155;
       --text: #f1f5f9;
       --muted: #94a3b8;
@@ -17,6 +17,7 @@
       --success: #22c55e;
       --warning: #f59e0b;
       --danger: #ef4444;
+      --purple: #a78bfa;
       --radius: 14px;
     }
 
@@ -31,36 +32,151 @@
       background: var(--bg);
       color: var(--text);
       line-height: 1.5;
-      padding: 16px;
     }
 
-    .container {
-      max-width: 1120px;
+    /* TOP APP BAR & TABS */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(11, 17, 32, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 16px 0;
+    }
+
+    .topbar-inner {
+      max-width: 1180px;
       margin: 0 auto;
     }
 
-    header {
+    .brand-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-logo {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #0284c7, #38bdf8);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.2rem;
+      box-shadow: 0 4px 14px rgba(56, 189, 248, 0.25);
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 1.15rem;
+      letter-spacing: -0.01em;
+    }
+
+    .brand span {
+      display: block;
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+
+    .version-badge {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      color: var(--accent);
+    }
+
+    .nav-tabs {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .nav-tabs::-webkit-scrollbar {
+      display: none;
+    }
+
+    .nav-tab {
+      background: transparent;
+      color: var(--muted);
+      border: none;
+      border-bottom: 2px solid transparent;
+      border-radius: 8px 8px 0 0;
+      padding: 10px 14px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      cursor: pointer;
+      transition: color 0.15s ease, background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .nav-tab:hover {
+      color: var(--text);
+      background: rgba(255, 255, 255, 0.04);
+    }
+
+    .nav-tab.active {
+      color: var(--accent);
+      border-bottom-color: var(--accent);
+      background: rgba(56, 189, 248, 0.08);
+    }
+
+    .tab-pill {
+      font-size: 0.65rem;
+      padding: 2px 6px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.18);
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .nav-tab.active .tab-pill {
+      background: rgba(56, 189, 248, 0.22);
+      color: var(--accent);
+    }
+
+    .container {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 18px 16px 40px;
+    }
+
+    .tab-panel {
+      display: none;
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    /* PRESET BAR */
+    .sub-header {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
-      margin-bottom: 18px;
-      padding-bottom: 14px;
-      border-bottom: 1px solid var(--border);
+      gap: 10px;
+      margin-bottom: 16px;
     }
 
-    .title-group h1 {
-      margin: 0;
-      font-size: 1.4rem;
-      letter-spacing: -0.01em;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .title-group p {
-      margin: 3px 0 0;
+    .sub-header-text {
       font-size: 0.85rem;
       color: var(--muted);
     }
@@ -88,8 +204,8 @@
       background: var(--surface-2);
       color: var(--text);
       border: 1px solid var(--border);
-      padding: 9px 14px;
-      font-size: 0.85rem;
+      padding: 8px 12px;
+      font-size: 0.82rem;
     }
 
     .btn-preset:hover {
@@ -102,20 +218,27 @@
       color: #fff;
     }
 
+    .btn-preset.purple {
+      background: rgba(167, 139, 250, 0.16);
+      border-color: rgba(167, 139, 250, 0.45);
+      color: #ddd6fe;
+    }
+
     .btn-preset.danger {
       background: rgba(239, 68, 68, 0.14);
       border-color: rgba(239, 68, 68, 0.4);
       color: #fca5a5;
     }
 
+    /* LAYOUT GRID */
     .grid {
       display: grid;
-      grid-template-columns: 1.1fr 0.9fr;
+      grid-template-columns: 1.15fr 0.85fr;
       gap: 18px;
       align-items: start;
     }
 
-    @media (max-width: 860px) {
+    @media (max-width: 900px) {
       .grid {
         grid-template-columns: 1fr;
       }
@@ -131,7 +254,7 @@
 
     .card h2 {
       margin: 0 0 14px;
-      font-size: 1rem;
+      font-size: 0.98rem;
       color: var(--accent);
       display: flex;
       align-items: center;
@@ -150,7 +273,7 @@
       grid-template-columns: repeat(3, 1fr);
     }
 
-    @media (max-width: 520px) {
+    @media (max-width: 540px) {
       .form-row, .form-row.three {
         grid-template-columns: 1fr;
       }
@@ -163,19 +286,19 @@
     }
 
     label {
-      font-size: 0.8rem;
+      font-size: 0.78rem;
       color: var(--muted);
       font-weight: 500;
     }
 
     input, select {
       width: 100%;
-      background: #0f172a;
+      background: #0b1120;
       color: var(--text);
       border: 1px solid var(--border);
       border-radius: 10px;
-      padding: 10px 12px;
-      font-size: 0.95rem;
+      padding: 10px 11px;
+      font-size: 0.92rem;
       font-family: inherit;
       outline: none;
       transition: border-color 0.15s ease;
@@ -195,8 +318,48 @@
     }
 
     .input-group select {
-      width: 96px;
+      width: 92px;
       flex-shrink: 0;
+    }
+
+    /* SEGMENTED CONTROL FOR RATE TYPE */
+    .segment-group {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .seg-btn {
+      background: #0b1120;
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 10px 8px;
+      font-size: 0.82rem;
+      text-align: center;
+      border-radius: 10px;
+    }
+
+    .seg-btn small {
+      display: block;
+      font-size: 0.7rem;
+      font-weight: 500;
+      opacity: 0.8;
+      margin-top: 2px;
+    }
+
+    .seg-btn.active {
+      background: rgba(56, 189, 248, 0.16);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .sub-panel {
+      background: rgba(11, 17, 32, 0.55);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 14px;
     }
 
     .dynamic-list {
@@ -206,27 +369,41 @@
       margin-bottom: 10px;
     }
 
-    .dim-row, .rate-row {
+    .dim-row, .rate-row, .oc-row {
       display: grid;
       gap: 8px;
       align-items: center;
-      background: rgba(15, 23, 42, 0.55);
+      background: rgba(11, 17, 32, 0.6);
       padding: 8px;
       border-radius: 10px;
       border: 1px solid var(--border);
     }
 
     .dim-row {
-      grid-template-columns: 1fr 1fr 1fr 0.8fr 38px;
+      grid-template-columns: 1fr 1fr 1fr 0.75fr 36px;
     }
 
     .rate-row {
-      grid-template-columns: 1fr 1fr 38px;
+      grid-template-columns: 1fr 1fr 36px;
     }
 
-    .dim-row input, .rate-row input {
-      padding: 8px 9px;
-      font-size: 0.9rem;
+    .oc-row {
+      grid-template-columns: 0.8fr 1.15fr 0.85fr 0.9fr 36px;
+    }
+
+    @media (max-width: 600px) {
+      .oc-row {
+        grid-template-columns: 1fr 1fr;
+      }
+      .oc-row .btn-icon {
+        width: 100%;
+        grid-column: span 2;
+      }
+    }
+
+    .dim-row input, .rate-row input, .oc-row input, .oc-row select {
+      padding: 8px 8px;
+      font-size: 0.86rem;
     }
 
     .btn-icon {
@@ -242,54 +419,106 @@
     }
 
     .btn-add {
-      background: rgba(56, 189, 248, 0.14);
+      background: rgba(56, 189, 248, 0.12);
       color: var(--accent);
       border: 1px dashed rgba(56, 189, 248, 0.45);
       padding: 9px 12px;
-      font-size: 0.85rem;
+      font-size: 0.83rem;
       width: 100%;
     }
 
     .btn-add:hover {
-      background: rgba(56, 189, 248, 0.22);
+      background: rgba(56, 189, 248, 0.2);
+    }
+
+    .quick-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .chip-btn {
+      background: var(--surface-2);
+      color: #cbd5e1;
+      border: 1px solid var(--border);
+      padding: 6px 10px;
+      font-size: 0.76rem;
+      border-radius: 999px;
+    }
+
+    .chip-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
     }
 
     .hint {
-      font-size: 0.78rem;
+      font-size: 0.76rem;
       color: var(--muted);
-      margin-top: 4px;
+      margin-top: 6px;
     }
 
-    /* Results side */
+    .col-headers {
+      display: grid;
+      gap: 8px;
+      font-size: 0.72rem;
+      color: var(--muted);
+      padding: 0 8px 4px;
+    }
+
+    .col-headers.dim {
+      grid-template-columns: 1fr 1fr 1fr 0.75fr 36px;
+    }
+
+    .col-headers.rate {
+      grid-template-columns: 1fr 1fr 36px;
+    }
+
+    .col-headers.oc {
+      grid-template-columns: 0.8fr 1.15fr 0.85fr 0.9fr 36px;
+    }
+
+    @media (max-width: 600px) {
+      .col-headers.oc {
+        display: none;
+      }
+    }
+
+    /* RESULTS SIDE */
     .summary-card {
-      background: linear-gradient(145deg, #1e293b 0%, #0f172a 100%);
+      background: linear-gradient(145deg, #172338 0%, #0b1120 100%);
       border: 1px solid rgba(56, 189, 248, 0.35);
       border-radius: var(--radius);
       padding: 18px;
       margin-bottom: 16px;
     }
 
+    .badge-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
     .route-badge {
       display: inline-flex;
       align-items: center;
-      gap: 8px;
       font-size: 0.8rem;
       font-weight: 700;
       padding: 4px 10px;
       border-radius: 999px;
       background: rgba(56, 189, 248, 0.16);
       color: var(--accent);
-      margin-bottom: 10px;
     }
 
     .status-pill {
       display: inline-flex;
       align-items: center;
-      font-size: 0.78rem;
+      font-size: 0.76rem;
       font-weight: 700;
       padding: 4px 10px;
       border-radius: 999px;
-      margin-left: 6px;
     }
 
     .status-pill.normal {
@@ -302,6 +531,21 @@
       color: #fcd34d;
     }
 
+    .status-pill.ccr {
+      background: rgba(167, 139, 250, 0.2);
+      color: #ddd6fe;
+    }
+
+    .status-pill.scr {
+      background: rgba(56, 189, 248, 0.2);
+      color: #7dd3fc;
+    }
+
+    .status-pill.pay {
+      background: rgba(148, 163, 184, 0.18);
+      color: #e2e8f0;
+    }
+
     .total-box {
       display: flex;
       align-items: baseline;
@@ -312,17 +556,17 @@
       background: rgba(56, 189, 248, 0.1);
       border: 1px solid rgba(56, 189, 248, 0.3);
       border-radius: 12px;
-      margin: 12px 0 14px;
+      margin: 10px 0 14px;
     }
 
     .total-label {
-      font-size: 0.85rem;
+      font-size: 0.82rem;
       color: var(--muted);
       font-weight: 600;
     }
 
     .total-value {
-      font-size: 1.8rem;
+      font-size: 1.75rem;
       font-weight: 800;
       color: #fff;
       letter-spacing: -0.02em;
@@ -335,25 +579,25 @@
     }
 
     .kpi {
-      background: rgba(15, 23, 42, 0.65);
+      background: rgba(11, 17, 32, 0.7);
       border: 1px solid var(--border);
       border-radius: 10px;
       padding: 10px 12px;
     }
 
     .kpi .k-label {
-      font-size: 0.75rem;
+      font-size: 0.73rem;
       color: var(--muted);
     }
 
     .kpi .k-val {
-      font-size: 1.05rem;
+      font-size: 1.02rem;
       font-weight: 700;
       margin-top: 2px;
     }
 
     .kpi .k-sub {
-      font-size: 0.75rem;
+      font-size: 0.73rem;
       color: var(--muted);
       margin-top: 2px;
     }
@@ -365,23 +609,22 @@
     }
 
     .step {
-      background: rgba(15, 23, 42, 0.6);
+      background: rgba(11, 17, 32, 0.65);
       border-left: 3px solid var(--accent);
       border-radius: 8px;
       padding: 10px 12px;
-      font-size: 0.88rem;
     }
 
     .step-title {
       font-weight: 700;
       color: var(--text);
       margin-bottom: 4px;
-      font-size: 0.86rem;
+      font-size: 0.85rem;
     }
 
     .step-body {
       color: #cbd5e1;
-      font-size: 0.84rem;
+      font-size: 0.83rem;
       white-space: pre-line;
     }
 
@@ -399,175 +642,381 @@
       color: #86efac;
     }
 
-    .col-headers {
-      display: grid;
-      gap: 8px;
-      font-size: 0.74rem;
+    /* COMING SOON PLACEHOLDERS FOR NEXT STEPS */
+    .placeholder-card {
+      background: var(--surface);
+      border: 1px dashed var(--border);
+      border-radius: var(--radius);
+      padding: 40px 24px;
+      text-align: center;
+      max-width: 620px;
+      margin: 24px auto;
+    }
+
+    .placeholder-card h2 {
+      margin: 0 0 10px;
+      color: var(--accent);
+      font-size: 1.25rem;
+    }
+
+    .placeholder-card p {
       color: var(--muted);
-      padding: 0 8px 4px;
+      font-size: 0.92rem;
+      margin: 0 0 16px;
     }
 
-    .col-headers.dim {
-      grid-template-columns: 1fr 1fr 1fr 0.8fr 38px;
+    .check-inline {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.82rem;
+      color: #cbd5e1;
+      margin-top: 8px;
+      cursor: pointer;
     }
 
-    .col-headers.rate {
-      grid-template-columns: 1fr 1fr 38px;
+    .check-inline input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--accent);
+      margin: 0;
     }
   </style>
 </head>
 <body>
-  <div class="container">
-    <header>
-      <div class="title-group">
-        <h1>✈ IATA Hava Kargo Ücret Hesaplayıcı</h1>
-        <p>TACT / GCR / VAL / Breakpoint / Valuation Charge (Çevrimdışı Çalışır)</p>
-      </div>
-      <div class="preset-bar">
-        <button class="btn-preset primary" onclick="loadPreset('hkg')">Örnek: IST–HKG</button>
-        <button class="btn-preset" onclick="loadPreset('fra')">Örnek: IST–FRA</button>
-        <button class="btn-preset danger" onclick="clearForm()">Temizle</button>
-      </div>
-    </header>
-
-    <div class="grid">
-      <!-- SOL PANEL: GİRDİLER -->
-      <div>
-        <div class="card">
-          <h2>1. Gönderi ve Ağırlık Bilgileri</h2>
-          <div class="form-row">
-            <div class="field">
-              <label for="rota">Rota (Kalkış – Varış)</label>
-              <input id="rota" type="text" placeholder="Örn: IST - HKG" oninput="calculate()" />
-            </div>
-            <div class="field">
-              <label for="grossWeight">Brüt Ağırlık (GW - kg)</label>
-              <input id="grossWeight" type="number" step="0.01" min="0" placeholder="Örn: 2.7" oninput="calculate()" />
-            </div>
-          </div>
-
-          <label style="display:block; margin: 10px 0 6px;">Hacimsel Ağırlık (Opsiyonel — cm cinsinden boyutlar)</label>
-          <div id="dimHeaders" class="col-headers dim" style="display:none;">
-            <span>En (cm)</span><span>Boy (cm)</span><span>Yük. (cm)</span><span>Adet</span><span></span>
-          </div>
-          <div id="dimList" class="dynamic-list"></div>
-          <button class="btn-add" type="button" onclick="addDimRow()">+ Parça Boyutu Ekle (En × Boy × Yükseklik)</button>
-          <div class="hint">IATA hacim böleni: 6.000 cm³/kg. Boyut girilmezse doğrudan Brüt Ağırlık esas alınır.</div>
-        </div>
-
-        <div class="card">
-          <h2>2. Tarife Tablosu (TACT Rates)</h2>
-          <div class="form-row three">
-            <div class="field">
-              <label for="tariffCurrency">Tarife Para Birimi</label>
-              <select id="tariffCurrency" onchange="calculate()">
-                <option value="EUR">EUR (€)</option>
-                <option value="USD">USD ($)</option>
-              </select>
-            </div>
-            <div class="field">
-              <label for="rateM">Minimum (M)</label>
-              <input id="rateM" type="number" step="0.01" min="0" placeholder="55.00" oninput="calculate()" />
-            </div>
-            <div class="field">
-              <label for="rateN">Normal (N / &lt;45 kg)</label>
-              <input id="rateN" type="number" step="0.01" min="0" placeholder="12.25" oninput="calculate()" />
-            </div>
-          </div>
-
-          <label style="display:block; margin: 10px 0 6px;">Miktar İndirim Dilimleri (Q Rates — +45, +100, +500 vb.)</label>
-          <div class="col-headers rate">
-            <span>Ağırlık Dilimi (kg)</span><span>Birim Ücret (/kg)</span><span></span>
-          </div>
-          <div id="rateList" class="dynamic-list"></div>
-          <button class="btn-add" type="button" onclick="addRateRow()">+ Ağırlık Dilimi Ekle</button>
-        </div>
-
-        <div class="card">
-          <h2>3. Değer Beyanı (DVC), Kur &amp; Sorumluluk Limiti</h2>
-          <div class="form-row">
-            <div class="field">
-              <label for="dvc">Beyan Edilen Değer (DVC — NVD için 0)</label>
-              <div class="input-group">
-                <input id="dvc" type="number" step="0.01" min="0" placeholder="1450.00" oninput="calculate()" />
-                <select id="dvcCurrency" onchange="calculate()">
-                  <option value="USD">USD</option>
-                  <option value="EUR">EUR</option>
-                </select>
-              </div>
-            </div>
-            <div class="field">
-              <label for="eurUsd">EUR / USD Kuru (1 EUR = ? USD)</label>
-              <input id="eurUsd" type="number" step="0.00001" min="0.0001" oninput="calculate()" />
-            </div>
-          </div>
-          <div class="form-row three">
-            <div class="field">
-              <label for="liabilityLimit">Sorumluluk Limiti (USD/kg)</label>
-              <input id="liabilityLimit" type="number" step="0.01" min="0" oninput="calculate()" />
-            </div>
-            <div class="field">
-              <label for="valMultiplier">VAL Çarpanı (%200 = 2)</label>
-              <input id="valMultiplier" type="number" step="0.1" min="1" value="2" oninput="calculate()" />
-            </div>
-            <div class="field">
-              <label for="otherCharges">Ek Ücretler (Opsiyonel)</label>
-              <input id="otherCharges" type="number" step="0.01" min="0" value="0" placeholder="0.00" oninput="calculate()" />
-            </div>
-          </div>
-          <div class="hint">17 SDR = 20,84 USD/kg varsayılan olarak ayarlıdır. Değer ücreti oranı %0,75 (0,0075) olarak uygulanır.</div>
-        </div>
-      </div>
-
-      <!-- SAĞ PANEL: SONUÇLAR -->
-      <div>
-        <div class="summary-card">
+  <!-- ÜST BAR VE SEKME İSKELETİ -->
+  <div class="topbar">
+    <div class="topbar-inner">
+      <div class="brand-row">
+        <div class="brand">
+          <div class="brand-logo">✈</div>
           <div>
-            <span class="route-badge" id="outRoute">IST – HKG</span>
-            <span class="status-pill normal" id="outValBadge">Normal GCR</span>
-          </div>
-
-          <div class="total-box">
-            <span class="total-label">GENEL TOPLAM</span>
-            <span class="total-value" id="outTotal">0.00 EUR</span>
-          </div>
-
-          <div class="kpi-grid">
-            <div class="kpi">
-              <div class="k-label">Chargeable Weight (CW)</div>
-              <div class="k-val" id="outCW">0.0 kg</div>
-              <div class="k-sub" id="outWeightDetail">GW: 0 kg | VW: —</div>
-            </div>
-            <div class="kpi">
-              <div class="k-label">Weight Charge (WC)</div>
-              <div class="k-val" id="outWC">0.00 EUR</div>
-              <div class="k-sub" id="outRateApplied">—</div>
-            </div>
-            <div class="kpi">
-              <div class="k-label">Valuation Charge (VC)</div>
-              <div class="k-val" id="outVC">0.00 EUR</div>
-              <div class="k-sub" id="outVCUsd">0.00 USD</div>
-            </div>
-            <div class="kpi">
-              <div class="k-label">VAL Kontrolü (Brüt)</div>
-              <div class="k-val" id="outValPerKg">NVD</div>
-              <div class="k-sub" id="outValStatus">Eşik: 1.000 USD/kg</div>
-            </div>
+            <h1>Aviation Toolkit</h1>
+            <span>IATA Hava Kargo &amp; Operasyon Asistanı</span>
           </div>
         </div>
+        <span class="version-badge">v1.2 · Faz 1</span>
+      </div>
 
-        <div class="card">
-          <h2>
-            <span>Adım Adım Sınav Çözümü</span>
-            <button id="copyBtn" class="btn-copy" type="button" onclick="copySteps()">Kopyala</button>
-          </h2>
-          <div id="stepsContainer" class="steps-box"></div>
-        </div>
+      <div class="nav-tabs" role="tablist">
+        <button class="nav-tab active" onclick="switchTab('cargo', this)">
+          📦 Hava Kargo (TACT) <span class="tab-pill">AKTİF</span>
+        </button>
+        <button class="nav-tab" onclick="switchTab('awb', this)">
+          🧾 AWB Önizleme &amp; PDF <span class="tab-pill">ADIM 2</span>
+        </button>
+        <button class="nav-tab" onclick="switchTab('codes', this)">
+          ⚠️ IMP / DGR Rehberi <span class="tab-pill">ADIM 3</span>
+        </button>
+        <button class="nav-tab" onclick="switchTab('units', this)">
+          📐 Birim Çevirici <span class="tab-pill">ADIM 3</span>
+        </button>
       </div>
     </div>
   </div>
 
+  <div class="container">
+    <!-- SEKME 1: HAVA KARGO (TACT) -->
+    <section id="tab-cargo" class="tab-panel active">
+      <div class="sub-header">
+        <div class="sub-header-text">GCR, VAL, CCR (Sınıf), SCR (Özel Mal), Breakpoint, Valuation &amp; Other Charges</div>
+        <div class="preset-bar">
+          <button class="btn-preset primary" onclick="loadPreset('hkg')">Örnek: IST–HKG</button>
+          <button class="btn-preset" onclick="loadPreset('fra')">Örnek: IST–FRA</button>
+          <button class="btn-preset purple" onclick="loadPreset('avi')">Örnek: AVI (CCR)</button>
+          <button class="btn-preset" onclick="loadPreset('scr')">Örnek: SCR</button>
+          <button class="btn-preset danger" onclick="clearForm()">Temizle</button>
+        </div>
+      </div>
+
+      <div class="grid">
+        <!-- SOL PANEL: GİRDİLER -->
+        <div>
+          <!-- 1. GÖNDERİ & AĞIRLIK -->
+          <div class="card">
+            <h2>1. Gönderi ve Ağırlık Bilgileri</h2>
+            <div class="form-row three">
+              <div class="field">
+                <label for="rota">Rota (Kalkış – Varış)</label>
+                <input id="rota" type="text" placeholder="Örn: IST - HKG" oninput="calculate()" />
+              </div>
+              <div class="field">
+                <label for="grossWeight">Brüt Ağırlık (GW - kg)</label>
+                <input id="grossWeight" type="number" step="0.01" min="0" placeholder="Örn: 2.7" oninput="calculate()" />
+              </div>
+              <div class="field">
+                <label for="paymentType">Ödeme Şekli (AWB)</label>
+                <select id="paymentType" onchange="calculate()">
+                  <option value="PP">PP (Prepaid – Peşin)</option>
+                  <option value="CC">CC (Collect – Alıcı Ödemeli)</option>
+                  <option value="CP">CP (WT/VAL Collect / Karma)</option>
+                </select>
+              </div>
+            </div>
+
+            <label style="display:block; margin: 10px 0 6px;">Hacimsel Ağırlık (Opsiyonel — cm cinsinden boyutlar)</label>
+            <div id="dimHeaders" class="col-headers dim" style="display:none;">
+              <span>En (cm)</span><span>Boy (cm)</span><span>Yük. (cm)</span><span>Adet</span><span></span>
+            </div>
+            <div id="dimList" class="dynamic-list"></div>
+            <button class="btn-add" type="button" onclick="addDimRow()">+ Parça Boyutu Ekle (En × Boy × Yükseklik)</button>
+            <div class="hint">IATA hacim böleni: 6.000 cm³/kg. Boyut girilmezse doğrudan Brüt Ağırlık esas alınır.</div>
+          </div>
+
+          <!-- 2. TARİFE TİPİ & TACT TABLOSU -->
+          <div class="card">
+            <h2>2. Tarife Türü ve TACT Tablosu</h2>
+
+            <div class="segment-group">
+              <button type="button" class="seg-btn active" id="mode-gcr" onclick="setRateMode('GCR')">
+                GCR / VAL
+                <small>Genel &amp; Değerli</small>
+              </button>
+              <button type="button" class="seg-btn" id="mode-ccr" onclick="setRateMode('CCR')">
+                CCR (Sınıf)
+                <small>AVI, HUM, Gazete</small>
+              </button>
+              <button type="button" class="seg-btn" id="mode-scr" onclick="setRateMode('SCR')">
+                SCR (Özel Mal)
+                <small>4 Haneli Kod</small>
+              </button>
+            </div>
+
+            <!-- CCR ALT PANELİ -->
+            <div id="panel-ccr" class="sub-panel" style="display:none;">
+              <div class="form-row">
+                <div class="field">
+                  <label for="ccrPreset">Sınıf Tarifesi (CCR) Türü</label>
+                  <select id="ccrPreset" onchange="applyCcrPreset()">
+                    <option value="AVI">AVI – Canlı Hayvan (%150 N)</option>
+                    <option value="HUM_200">HUM – Cenaze / Tabut (%200 N)</option>
+                    <option value="HUM_150">HUM – Cenaze / Tabut (%150 N)</option>
+                    <option value="NEWS">Gazete / Dergi / Kitap (%50 N)</option>
+                    <option value="BAGGAGE">Refakatsiz Bagaj (%50 N)</option>
+                    <option value="VAL_MANUAL">VAL – Değerli Kargo (%200 N)</option>
+                    <option value="CUSTOM">Özel Yüzde Gir</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="ccrPercent">Uygulanacak Oran (% of N)</label>
+                  <input id="ccrPercent" type="number" step="1" min="1" value="150" oninput="calculate()" />
+                </div>
+              </div>
+              <label class="check-inline">
+                <input type="checkbox" id="ccrScaleMin" checked onchange="calculate()" />
+                <span>Minimum ücret (M) de aynı oranda çarpılsın (İndirimlerde M en az %100 kalır)</span>
+              </label>
+            </div>
+
+            <!-- SCR ALT PANELİ -->
+            <div id="panel-scr" class="sub-panel" style="display:none;">
+              <div class="form-row three">
+                <div class="field">
+                  <label for="scrCode">SCR Mal Kodu (4 Hane)</label>
+                  <input id="scrCode" type="text" maxlength="4" placeholder="Örn: 0007" oninput="calculate()" />
+                </div>
+                <div class="field">
+                  <label for="scrMinWeight">SCR Min. Ağırlık (kg)</label>
+                  <input id="scrMinWeight" type="number" step="1" min="1" placeholder="Örn: 100" oninput="calculate()" />
+                </div>
+                <div class="field">
+                  <label for="scrRate">SCR Birim Fiyat (/kg)</label>
+                  <input id="scrRate" type="number" step="0.01" min="0" placeholder="Örn: 4.50" oninput="calculate()" />
+                </div>
+              </div>
+              <div class="hint">CW, SCR minimum ağırlığının altındaysa sistem otomatik olarak SCR Breakpoint avantajını (Min Ağırlık × SCR Fiyatı) GCR ile kıyaslar ve ucuz olanı seçer.</div>
+            </div>
+
+            <div class="form-row three">
+              <div class="field">
+                <label for="tariffCurrency">Tarife Para Birimi</label>
+                <select id="tariffCurrency" onchange="calculate()">
+                  <option value="EUR">EUR (€)</option>
+                  <option value="USD">USD ($)</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="rateM">Minimum (M)</label>
+                <input id="rateM" type="number" step="0.01" min="0" placeholder="55.00" oninput="calculate()" />
+              </div>
+              <div class="field">
+                <label for="rateN">Normal (N / &lt;45 kg)</label>
+                <input id="rateN" type="number" step="0.01" min="0" placeholder="12.25" oninput="calculate()" />
+              </div>
+            </div>
+
+            <label style="display:block; margin: 10px 0 6px;">Miktar İndirim Dilimleri (Q Rates — +45, +100, +500 vb.)</label>
+            <div class="col-headers rate">
+              <span>Ağırlık Dilimi (kg)</span><span>Birim Ücret (/kg)</span><span></span>
+            </div>
+            <div id="rateList" class="dynamic-list"></div>
+            <button class="btn-add" type="button" onclick="addRateRow()">+ Ağırlık Dilimi Ekle</button>
+          </div>
+
+          <!-- 3. DEĞER BEYANI & KUR -->
+          <div class="card">
+            <h2>3. Değer Beyanı (DVC), Kur &amp; Sorumluluk Limiti</h2>
+            <div class="form-row">
+              <div class="field">
+                <label for="dvc">Beyan Edilen Değer (DVC — NVD için 0)</label>
+                <div class="input-group">
+                  <input id="dvc" type="number" step="0.01" min="0" placeholder="1450.00" oninput="calculate()" />
+                  <select id="dvcCurrency" onchange="calculate()">
+                    <option value="USD">USD</option>
+                    <option value="EUR">EUR</option>
+                  </select>
+                </div>
+              </div>
+              <div class="field">
+                <label for="eurUsd">EUR / USD Kuru (1 EUR = ? USD)</label>
+                <input id="eurUsd" type="number" step="0.00001" min="0.0001" oninput="calculate()" />
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="field">
+                <label for="liabilityLimit">Sorumluluk Limiti (USD/kg — 17 SDR)</label>
+                <input id="liabilityLimit" type="number" step="0.01" min="0" oninput="calculate()" />
+              </div>
+              <div class="field">
+                <label for="valMultiplier">Otomatik VAL Çarpanı (%200 = 2)</label>
+                <input id="valMultiplier" type="number" step="0.1" min="1" value="2" oninput="calculate()" />
+              </div>
+            </div>
+            <div class="hint">Brüt kg başına DVC ≥ 1.000 USD ise otomatik VAL devreye girer. Değer ücreti oranı: %0,75 (0,0075).</div>
+          </div>
+
+          <!-- 4. OTHER CHARGES (EK ÜCRETLER) -->
+          <div class="card">
+            <h2>4. Diğer Ücretler (Other Charges — AWB Kutu 23)</h2>
+            <div class="quick-chips">
+              <button type="button" class="chip-btn" onclick="addOtherCharge('AWC', 'FLAT', 'C', 15)">+ AWC (Konşimento)</button>
+              <button type="button" class="chip-btn" onclick="addOtherCharge('FSC', 'CW', 'C', 0.85)">+ FSC (Yakıt /kg)</button>
+              <button type="button" class="chip-btn" onclick="addOtherCharge('SSC', 'GW', 'C', 0.15)">+ SSC (Güvenlik /kg)</button>
+              <button type="button" class="chip-btn" onclick="addOtherCharge('DGC', 'FLAT', 'C', 75)">+ DGC (Tehlikeli Mad.)</button>
+              <button type="button" class="chip-btn" onclick="addOtherCharge('AWA', 'FLAT', 'A', 25)">+ AWA (Acente)</button>
+            </div>
+            <div id="ocHeaders" class="col-headers oc" style="display:none;">
+              <span>Kod</span><span>Hesaplama Tipi</span><span>Taraf (A/C)</span><span>Tutar</span><span></span>
+            </div>
+            <div id="ocList" class="dynamic-list"></div>
+            <button class="btn-add" type="button" onclick="addOtherCharge('', 'FLAT', 'C', '')">+ Özel Ek Ücret Satırı Ekle</button>
+            <div class="hint"><strong>Due Carrier (C):</strong> Havayoluna ait ücretler (FSC, SSC, AWC). <strong>Due Agent (A):</strong> Acenteye ait ücretler (AWA, paketleme, gümrükleme).</div>
+          </div>
+        </div>
+
+        <!-- SAĞ PANEL: SONUÇLAR -->
+        <div>
+          <div class="summary-card">
+            <div class="badge-row">
+              <span class="route-badge" id="outRoute">IST – HKG</span>
+              <span class="status-pill normal" id="outRateBadge">Normal GCR</span>
+              <span class="status-pill pay" id="outPayBadge">CP</span>
+            </div>
+
+            <div class="total-box">
+              <span class="total-label">GENEL TOPLAM</span>
+              <span class="total-value" id="outTotal">0,00 EUR</span>
+            </div>
+
+            <div class="kpi-grid">
+              <div class="kpi">
+                <div class="k-label">Chargeable Weight (CW)</div>
+                <div class="k-val" id="outCW">0,0 kg</div>
+                <div class="k-sub" id="outWeightDetail">GW: 0 kg | VW: —</div>
+              </div>
+              <div class="kpi">
+                <div class="k-label">Weight Charge (WC)</div>
+                <div class="k-val" id="outWC">0,00 EUR</div>
+                <div class="k-sub" id="outRateApplied">—</div>
+              </div>
+              <div class="kpi">
+                <div class="k-label">Valuation Charge (VC)</div>
+                <div class="k-val" id="outVC">0,00 EUR</div>
+                <div class="k-sub" id="outVCUsd">0,00 USD</div>
+              </div>
+              <div class="kpi">
+                <div class="k-label">Other Charges (A + C)</div>
+                <div class="k-val" id="outOC">0,00 EUR</div>
+                <div class="k-sub" id="outOCSplit">Agent: 0,00 | Carrier: 0,00</div>
+              </div>
+              <div class="kpi" style="grid-column: span 2;">
+                <div class="k-label">AWB Rate Class &amp; VAL Kontrolü</div>
+                <div class="k-val" id="outValPerKg">NVD</div>
+                <div class="k-sub" id="outValStatus">Eşik: 1.000 USD/kg (Gerçek Brüt Ağırlık)</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <h2>
+              <span>Adım Adım Sınav Çözümü</span>
+              <button id="copyBtn" class="btn-copy" type="button" onclick="copySteps()">Kopyala</button>
+            </h2>
+            <div id="stepsContainer" class="steps-box"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SEKME 2: AWB ÖNİZLEME (ADIM 2) -->
+    <section id="tab-awb" class="tab-panel">
+      <div class="placeholder-card">
+        <h2>🧾 İnteraktif AWB (Konşimento) &amp; PDF Ekranı</h2>
+        <p>Bu sekme <strong>Adım 2</strong>'de aktif olacak. İlk sekmede hesapladığın tüm değerler (CW, Rate Class, Weight Charge, Valuation Charge, Due Agent / Due Carrier, PP/CC) gerçek bir Air Waybill taslağındaki kutucuklara otomatik yerleşecek ve tek tıkla PDF olarak kaydedilebilecek.</p>
+      </div>
+    </section>
+
+    <!-- SEKME 3: IMP / DGR REHBERİ (ADIM 3) -->
+    <section id="tab-codes" class="tab-panel">
+      <div class="placeholder-card">
+        <h2>⚠️ IMP &amp; DGR Hızlı Arama Rehberi</h2>
+        <p>Bu sekme <strong>Adım 3</strong>'te aktif olacak. Özel kargo IMP kodları (<code>VAL</code>, <code>AVI</code>, <code>PER</code>, <code>ELI</code>, <code>ICE</code>, <code>HUM</code>...), 9 tehlikeli madde sınıfı ve temel ULD ölçü/limit kartları yer alacak.</p>
+      </div>
+    </section>
+
+    <!-- SEKME 4: BİRİM ÇEVİRİCİ (ADIM 3) -->
+    <section id="tab-units" class="tab-panel">
+      <div class="placeholder-card">
+        <h2>📐 Havacılık Birim Çevirici</h2>
+        <p>Bu sekme <strong>Adım 3</strong>'te aktif olacak. Hem Kargo hem de Bahar dönemindeki Harekat Performans dersi için <code>kg ↔ lbs</code>, <code>cm ↔ inch</code>, <code>ft ↔ m</code>, <code>kt ↔ km/h</code> ve <code>Litre ↔ US Galon</code> anlık çevirileri eklenecek.</p>
+      </div>
+    </section>
+  </div>
+
   <script>
+    let currentRateMode = 'GCR';
+    let lastPlainText = '';
+
+    function switchTab(tabId, btnEl) {
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.nav-tab').forEach(b => b.classList.remove('active'));
+      document.getElementById('tab-' + tabId).classList.add('active');
+      if (btnEl) btnEl.classList.add('active');
+    }
+
+    function setRateMode(mode) {
+      currentRateMode = mode;
+      ['gcr', 'ccr', 'scr'].forEach(m => {
+        document.getElementById('mode-' + m).classList.toggle('active', mode === m.toUpperCase());
+      });
+      document.getElementById('panel-ccr').style.display = mode === 'CCR' ? 'block' : 'none';
+      document.getElementById('panel-scr').style.display = mode === 'SCR' ? 'block' : 'none';
+      calculate();
+    }
+
+    function applyCcrPreset() {
+      const val = document.getElementById('ccrPreset').value;
+      const pctInput = document.getElementById('ccrPercent');
+      const scaleMin = document.getElementById('ccrScaleMin');
+      if (val === 'AVI') { pctInput.value = 150; scaleMin.checked = true; }
+      else if (val === 'HUM_200') { pctInput.value = 200; scaleMin.checked = true; }
+      else if (val === 'HUM_150') { pctInput.value = 150; scaleMin.checked = true; }
+      else if (val === 'NEWS') { pctInput.value = 50; scaleMin.checked = false; }
+      else if (val === 'BAGGAGE') { pctInput.value = 50; scaleMin.checked = false; }
+      else if (val === 'VAL_MANUAL') { pctInput.value = 200; scaleMin.checked = true; }
+      calculate();
+    }
+
     function roundHalfKg(w) {
       if (w <= 0) return 0;
       return Math.ceil(Number(w.toFixed(6)) * 2) / 2;
@@ -589,16 +1038,11 @@
         <input type="number" step="0.1" min="0" placeholder="Boy" value="${w}" oninput="calculate()" />
         <input type="number" step="0.1" min="0" placeholder="Yük." value="${h}" oninput="calculate()" />
         <input type="number" step="1" min="1" placeholder="Adet" value="${pcs}" oninput="calculate()" />
-        <button type="button" class="btn-icon" title="Sil" onclick="this.parentElement.remove(); updateDimHeaders(); calculate();">×</button>
+        <button type="button" class="btn-icon" title="Sil" onclick="this.parentElement.remove(); updateDynamicHeaders(); calculate();">×</button>
       `;
       list.appendChild(row);
-      updateDimHeaders();
+      updateDynamicHeaders();
       calculate();
-    }
-
-    function updateDimHeaders() {
-      const count = document.getElementById('dimList').children.length;
-      document.getElementById('dimHeaders').style.display = count > 0 ? 'grid' : 'none';
     }
 
     function addRateRow(weight = '', rate = '') {
@@ -614,17 +1058,49 @@
       calculate();
     }
 
+    function addOtherCharge(code = '', basis = 'FLAT', due = 'C', amount = '') {
+      const list = document.getElementById('ocList');
+      const row = document.createElement('div');
+      row.className = 'oc-row';
+      row.innerHTML = `
+        <input type="text" maxlength="5" placeholder="Kod (AWC)" value="${code}" oninput="this.value=this.value.toUpperCase(); calculate();" />
+        <select onchange="calculate()">
+          <option value="FLAT" ${basis === 'FLAT' ? 'selected' : ''}>Sabit Tutar</option>
+          <option value="CW" ${basis === 'CW' ? 'selected' : ''}>CW Başına (/kg)</option>
+          <option value="GW" ${basis === 'GW' ? 'selected' : ''}>Brüt Başına (/kg)</option>
+        </select>
+        <select onchange="calculate()">
+          <option value="C" ${due === 'C' ? 'selected' : ''}>Due Carrier (C)</option>
+          <option value="A" ${due === 'A' ? 'selected' : ''}>Due Agent (A)</option>
+        </select>
+        <input type="number" step="0.01" min="0" placeholder="Tutar" value="${amount}" oninput="calculate()" />
+        <button type="button" class="btn-icon" title="Sil" onclick="this.parentElement.remove(); updateDynamicHeaders(); calculate();">×</button>
+      `;
+      list.appendChild(row);
+      updateDynamicHeaders();
+      calculate();
+    }
+
+    function updateDynamicHeaders() {
+      document.getElementById('dimHeaders').style.display =
+        document.getElementById('dimList').children.length > 0 ? 'grid' : 'none';
+      document.getElementById('ocHeaders').style.display =
+        document.getElementById('ocList').children.length > 0 ? 'grid' : 'none';
+    }
+
     function loadPreset(type) {
       document.getElementById('dimList').innerHTML = '';
       document.getElementById('rateList').innerHTML = '';
-      document.getElementById('otherCharges').value = '0';
+      document.getElementById('ocList').innerHTML = '';
       document.getElementById('valMultiplier').value = '2';
       document.getElementById('eurUsd').value = '1.08644';
       document.getElementById('liabilityLimit').value = '20.84';
 
       if (type === 'hkg') {
+        setRateMode('GCR');
         document.getElementById('rota').value = 'IST - HKG';
         document.getElementById('grossWeight').value = '2.7';
+        document.getElementById('paymentType').value = 'CP';
         document.getElementById('tariffCurrency').value = 'EUR';
         document.getElementById('rateM').value = '55.00';
         document.getElementById('rateN').value = '12.25';
@@ -633,8 +1109,10 @@
         document.getElementById('dvc').value = '1450.00';
         document.getElementById('dvcCurrency').value = 'USD';
       } else if (type === 'fra') {
+        setRateMode('GCR');
         document.getElementById('rota').value = 'IST - FRA';
         document.getElementById('grossWeight').value = '1.8';
+        document.getElementById('paymentType').value = 'PP';
         addDimRow(25, 25, 25, 1);
         document.getElementById('tariffCurrency').value = 'EUR';
         document.getElementById('rateM').value = '50.00';
@@ -642,29 +1120,121 @@
         addRateRow(45, 8.00);
         document.getElementById('dvc').value = '450.00';
         document.getElementById('dvcCurrency').value = 'EUR';
+      } else if (type === 'avi') {
+        setRateMode('CCR');
+        document.getElementById('ccrPreset').value = 'AVI';
+        applyCcrPreset();
+        document.getElementById('rota').value = 'IST - LHR (AVI)';
+        document.getElementById('grossWeight').value = '14.2';
+        document.getElementById('paymentType').value = 'PP';
+        addDimRow(60, 45, 50, 1);
+        document.getElementById('tariffCurrency').value = 'EUR';
+        document.getElementById('rateM').value = '60.00';
+        document.getElementById('rateN').value = '5.40';
+        addRateRow(45, 4.10);
+        document.getElementById('dvc').value = '0';
+        addOtherCharge('AWC', 'FLAT', 'C', 15);
+        addOtherCharge('FSC', 'CW', 'C', 0.85);
+      } else if (type === 'scr') {
+        setRateMode('SCR');
+        document.getElementById('rota').value = 'IST - JFK (SCR 0007)';
+        document.getElementById('grossWeight').value = '88.4';
+        document.getElementById('paymentType').value = 'PP';
+        document.getElementById('scrCode').value = '0007';
+        document.getElementById('scrMinWeight').value = '100';
+        document.getElementById('scrRate').value = '3.60';
+        document.getElementById('tariffCurrency').value = 'EUR';
+        document.getElementById('rateM').value = '65.00';
+        document.getElementById('rateN').value = '6.20';
+        addRateRow(45, 4.80);
+        addRateRow(100, 4.20);
+        document.getElementById('dvc').value = '0';
+        addOtherCharge('AWC', 'FLAT', 'C', 15);
+        addOtherCharge('SSC', 'GW', 'C', 0.15);
       }
-      updateDimHeaders();
+
+      updateDynamicHeaders();
       calculate();
     }
 
     function clearForm() {
+      setRateMode('GCR');
       document.getElementById('rota').value = '';
       document.getElementById('grossWeight').value = '';
       document.getElementById('dimList').innerHTML = '';
       document.getElementById('rateM').value = '';
       document.getElementById('rateN').value = '';
       document.getElementById('rateList').innerHTML = '';
+      document.getElementById('ocList').innerHTML = '';
       document.getElementById('dvc').value = '0';
-      document.getElementById('otherCharges').value = '0';
-      updateDimHeaders();
+      document.getElementById('scrCode').value = '';
+      document.getElementById('scrMinWeight').value = '';
+      document.getElementById('scrRate').value = '';
+      updateDynamicHeaders();
       calculate();
     }
 
-    let lastPlainText = '';
+    function calculateGcrBest(cw, rateM, rateN, breaks, cur) {
+      let activeRate = rateN;
+      let activeClass = 'N';
+      let activeLabel = `N (${fmt(rateN)}/kg)`;
+      for (const b of breaks) {
+        if (cw >= b.weight) {
+          activeRate = b.rate;
+          activeClass = 'Q';
+          activeLabel = `Q${b.weight} (${fmt(b.rate)}/kg)`;
+        }
+      }
+
+      let bestCost = cw * activeRate;
+      let bestLabel = `${fmt(cw, 1)} kg × ${activeLabel}`;
+      let appliedClass = activeClass;
+      let appliedCw = cw;
+      let appliedRate = activeRate;
+      let bpNote = '';
+
+      for (const b of breaks) {
+        if (b.weight > cw) {
+          const nextCost = b.weight * b.rate;
+          if (nextCost < bestCost) {
+            bpNote = `\nBreakpoint Avantajı (GCR): ${fmt(cw, 1)} kg × ${fmt(activeRate)} = ${fmt(cw * activeRate)} ${cur} yerine ${b.weight} kg × ${fmt(b.rate)} = ${fmt(nextCost)} ${cur} daha ucuz!`;
+            bestCost = nextCost;
+            bestLabel = `Breakpoint → ${b.weight} kg × Q${b.weight}`;
+            appliedClass = 'Q';
+            appliedCw = b.weight;
+            appliedRate = b.rate;
+          }
+        }
+      }
+
+      let isMin = false;
+      if (bestCost < rateM) {
+        isMin = true;
+        appliedClass = 'M';
+        return {
+          cost: rateM,
+          rateClass: 'M',
+          label: `Minimum (M = ${fmt(rateM)} ${cur})`,
+          stepText: `Hesaplanan (${bestLabel}) = ${fmt(bestCost)} ${cur}\n${fmt(bestCost)} ${cur} < Minimum M (${fmt(rateM)} ${cur}) → Minimum Ücret uygulanır: ${fmt(rateM)} ${cur}`,
+          billedWeight: cw,
+          billedRate: rateM
+        };
+      }
+
+      return {
+        cost: bestCost,
+        rateClass: appliedClass,
+        label: bestLabel,
+        stepText: `${bestLabel} = ${fmt(bestCost)} ${cur}${bpNote}`,
+        billedWeight: appliedCw,
+        billedRate: appliedRate
+      };
+    }
 
     function calculate() {
       const rota = document.getElementById('rota').value.trim() || 'ROTA BELİRTİLMEDİ';
       const gw = parseFloat(document.getElementById('grossWeight').value) || 0;
+      const payType = document.getElementById('paymentType').value;
       const cur = document.getElementById('tariffCurrency').value;
       const rateM = parseFloat(document.getElementById('rateM').value) || 0;
       const rateN = parseFloat(document.getElementById('rateN').value) || 0;
@@ -673,14 +1243,12 @@
       const eurUsd = parseFloat(document.getElementById('eurUsd').value) || 1.08644;
       const limitPerKg = parseFloat(document.getElementById('liabilityLimit').value) || 20.84;
       const valMult = parseFloat(document.getElementById('valMultiplier').value) || 2;
-      const otherCharges = parseFloat(document.getElementById('otherCharges').value) || 0;
 
       // 1. Hacimsel Ağırlık
       let totalVol = 0;
       let hasDims = false;
-      const dimRows = document.querySelectorAll('#dimList .dim-row');
       const dimDescs = [];
-      dimRows.forEach(row => {
+      document.querySelectorAll('#dimList .dim-row').forEach(row => {
         const inputs = row.querySelectorAll('input');
         const l = parseFloat(inputs[0].value) || 0;
         const w = parseFloat(inputs[1].value) || 0;
@@ -700,7 +1268,7 @@
       // 2. VAL Kontrolü
       const dvcUsd = dvcCur === 'EUR' ? dvc * eurUsd : dvc;
       const valPerKg = (gw > 0 && dvcUsd > 0) ? (dvcUsd / gw) : 0;
-      const isVal = valPerKg >= 1000;
+      const isAutoVal = valPerKg >= 1000;
 
       // 3. Q Dilimleri
       const breaks = [];
@@ -716,60 +1284,106 @@
       let wc = 0;
       let wcDesc = '—';
       let wcStepText = '';
+      let rateClassCode = '—';
+      let badgeText = 'Normal GCR';
+      let badgeClass = 'normal';
 
       if (cw > 0) {
-        if (isVal) {
+        if (isAutoVal) {
           const valRate = rateN * valMult;
           const valMin = rateM * valMult;
           const rawValWc = cw * valRate;
+          badgeText = 'VAL – Değerli Kargo';
+          badgeClass = 'val';
           if (rawValWc < valMin) {
             wc = valMin;
+            rateClassCode = 'M (VAL)';
             wcDesc = `VAL Minimum (${fmt(valMin)} ${cur})`;
-            wcStepText = `VAL kargoda Q indirimleri uygulanmaz; N tarifesi ve M ücreti ×${valMult} alınır.\n` +
+            wcStepText = `Brüt kg başı değer ≥ 1.000 USD olduğu için otomatik VAL tarifesi (N ve M ×${valMult}) uygulanır.\n` +
               `Hesaplanan: ${fmt(cw, 1)} kg × ${fmt(valRate)} ${cur}/kg = ${fmt(rawValWc)} ${cur}\n` +
-              `${fmt(rawValWc)} < VAL Min (${fmt(valMin)} ${cur}) → Weight Charge = ${fmt(wc)} ${cur}`;
+              `${fmt(rawValWc)} < VAL Min (${fmt(valMin)} ${cur}) → WC = ${fmt(wc)} ${cur}`;
           } else {
             wc = rawValWc;
+            rateClassCode = 'S (VAL)';
             wcDesc = `VAL (%${Math.round(valMult * 100)} N: ${fmt(valRate)}/kg)`;
-            wcStepText = `VAL kargoda N tarifesi ×${valMult} uygulanır (${fmt(valRate)} ${cur}/kg).\n` +
+            wcStepText = `Otomatik VAL: N tarifesi ×${valMult} uygulanır (${fmt(valRate)} ${cur}/kg).\n` +
               `${fmt(cw, 1)} kg × ${fmt(valRate)} = ${fmt(wc)} ${cur} (VAL Min: ${fmt(valMin)} ${cur})`;
           }
-        } else {
-          let activeRate = rateN;
-          let activeLabel = `N (${fmt(rateN)}/kg)`;
-          for (const b of breaks) {
-            if (cw >= b.weight) {
-              activeRate = b.rate;
-              activeLabel = `Q${b.weight} (${fmt(b.rate)}/kg)`;
-            }
-          }
+        } else if (currentRateMode === 'CCR') {
+          const pct = parseFloat(document.getElementById('ccrPercent').value) || 100;
+          const scaleMin = document.getElementById('ccrScaleMin').checked;
+          const mult = pct / 100;
+          const ccrRate = rateN * mult;
+          const ccrMin = (scaleMin && mult > 1) ? rateM * mult : rateM;
+          const rawCcr = cw * ccrRate;
+          const isSurcharge = pct >= 100;
 
-          let bestCost = cw * activeRate;
-          let bestLabel = `${fmt(cw, 1)} kg × ${activeLabel}`;
-          let bpNote = '';
+          badgeText = `CCR (%${pct} N)`;
+          badgeClass = 'ccr';
 
-          // Breakpoint kontrolü
-          for (const b of breaks) {
-            if (b.weight > cw) {
-              const nextCost = b.weight * b.rate;
-              if (nextCost < bestCost) {
-                bpNote = `\nBreakpoint Avantajı: ${fmt(cw, 1)} kg × ${fmt(activeRate)} = ${fmt(cw * activeRate)} ${cur} yerine üst dilim ${b.weight} kg × ${fmt(b.rate)} = ${fmt(nextCost)} ${cur} daha ucuz!`;
-                bestCost = nextCost;
-                bestLabel = `Breakpoint → ${b.weight} kg × Q${b.weight}`;
-              }
-            }
-          }
-
-          if (bestCost < rateM) {
-            wc = rateM;
-            wcDesc = `Minimum (M = ${fmt(rateM)} ${cur})`;
-            wcStepText = `Hesaplanan (${bestLabel}) = ${fmt(bestCost)} ${cur}\n` +
-              `${fmt(bestCost)} ${cur} < Minimum M (${fmt(rateM)} ${cur}) → Minimum Ücret uygulanır: ${fmt(wc)} ${cur}`;
+          if (rawCcr < ccrMin) {
+            wc = ccrMin;
+            rateClassCode = 'M';
+            wcDesc = `CCR Min (${fmt(ccrMin)} ${cur})`;
+            wcStepText = `Sınıf Tarifesi (CCR): N (${fmt(rateN)}) × %${pct} = ${fmt(ccrRate)} ${cur}/kg\n` +
+              `Hesaplanan: ${fmt(cw, 1)} kg × ${fmt(ccrRate)} = ${fmt(rawCcr)} ${cur}\n` +
+              `${fmt(rawCcr)} < Uygulanacak Min (${fmt(ccrMin)} ${cur}) → WC = ${fmt(wc)} ${cur}`;
           } else {
-            wc = bestCost;
-            wcDesc = bestLabel;
-            wcStepText = `${bestLabel} = ${fmt(wc)} ${cur}${bpNote}`;
+            wc = rawCcr;
+            rateClassCode = isSurcharge ? 'S' : 'R';
+            wcDesc = `CCR (${rateClassCode} %${pct}: ${fmt(ccrRate)}/kg)`;
+            wcStepText = `Sınıf Tarifesi (CCR - Kod: ${rateClassCode}): N (${fmt(rateN)}) × %${pct} = ${fmt(ccrRate)} ${cur}/kg\n` +
+              `${fmt(cw, 1)} kg × ${fmt(ccrRate)} = ${fmt(wc)} ${cur} (Min: ${fmt(ccrMin)} ${cur})`;
           }
+        } else if (currentRateMode === 'SCR') {
+          const scrCode = document.getElementById('scrCode').value.trim() || 'XXXX';
+          const scrMinW = parseFloat(document.getElementById('scrMinWeight').value) || 0;
+          const scrRate = parseFloat(document.getElementById('scrRate').value) || 0;
+          const gcrRes = calculateGcrBest(cw, rateM, rateN, breaks, cur);
+
+          if (scrMinW > 0 && scrRate > 0) {
+            const scrWeightUsed = Math.max(cw, scrMinW);
+            const scrRawCost = scrWeightUsed * scrRate;
+            const scrEffectiveCost = Math.max(scrRawCost, rateM);
+
+            if (scrEffectiveCost < gcrRes.cost) {
+              wc = scrEffectiveCost;
+              badgeText = `SCR (${scrCode})`;
+              badgeClass = 'scr';
+              rateClassCode = scrRawCost < rateM ? 'M' : 'C';
+              const isBp = cw < scrMinW;
+              wcDesc = isBp
+                ? `SCR Breakpoint → ${scrMinW} kg × ${fmt(scrRate)} (C/${scrCode})`
+                : `SCR ${scrCode}: ${fmt(cw, 1)} kg × ${fmt(scrRate)}/kg`;
+              wcStepText = `GCR alternatifi: ${gcrRes.label} = ${fmt(gcrRes.cost)} ${cur}\n` +
+                `SCR (${scrCode}, Min ${scrMinW} kg): ${fmt(scrWeightUsed, 1)} kg × ${fmt(scrRate)} = ${fmt(scrRawCost)} ${cur}` +
+                (isBp ? `\n→ CW (${fmt(cw, 1)} kg) SCR alt sınırından küçük ama ${scrMinW} kg üzerinden SCR hesaplamak daha ucuz (Breakpoint)!` : `\n→ SCR, GCR'den daha avantajlı!`) +
+                `\nUygulanan Weight Charge = ${fmt(wc)} ${cur} (Rate Class: ${rateClassCode})`;
+            } else {
+              wc = gcrRes.cost;
+              badgeText = 'GCR (SCR\'den Ucuz)';
+              badgeClass = 'normal';
+              rateClassCode = gcrRes.rateClass;
+              wcDesc = gcrRes.label;
+              wcStepText = `SCR (${scrCode}) hesabı: ${fmt(scrWeightUsed, 1)} kg × ${fmt(scrRate)} = ${fmt(scrEffectiveCost)} ${cur}\n` +
+                `GCR hesabı: ${gcrRes.stepText}\n→ GCR daha ucuz veya eşit olduğu için GCR uygulanır: ${fmt(wc)} ${cur}`;
+            }
+          } else {
+            wc = gcrRes.cost;
+            badgeText = 'GCR (SCR Eksik)';
+            badgeClass = 'normal';
+            rateClassCode = gcrRes.rateClass;
+            wcDesc = gcrRes.label;
+            wcStepText = `SCR min. ağırlık ve fiyat girilmediği için GCR hesaplandı:\n${gcrRes.stepText}`;
+          }
+        } else {
+          const gcrRes = calculateGcrBest(cw, rateM, rateN, breaks, cur);
+          wc = gcrRes.cost;
+          rateClassCode = gcrRes.rateClass;
+          wcDesc = gcrRes.label;
+          wcStepText = gcrRes.stepText;
+          badgeText = dvcUsd <= 0 ? 'NVD / Normal GCR' : 'Normal GCR';
+          badgeClass = 'normal';
         }
       } else {
         wcStepText = 'Brüt ağırlık girildiğinde ağırlık ücreti hesaplanır.';
@@ -799,23 +1413,52 @@
         vcStepText = 'Değer beyanı (DVC) yapılmadığı için (NVD) Valuation Charge = 0,00.';
       }
 
-      const total = Math.round((wc + vcCur + otherCharges) * 100) / 100;
+      // 6. Other Charges
+      let ocAgent = 0;
+      let ocCarrier = 0;
+      const ocLines = [];
 
-      // UI Güncelle
+      document.querySelectorAll('#ocList .oc-row').forEach(row => {
+        const code = (row.querySelector('input[type="text"]').value.trim() || 'OTH').toUpperCase();
+        const selects = row.querySelectorAll('select');
+        const basis = selects[0].value;
+        const due = selects[1].value;
+        const unitVal = parseFloat(row.querySelector('input[type="number"]').value) || 0;
+
+        if (unitVal > 0) {
+          let lineTotal = 0;
+          let formula = '';
+          if (basis === 'FLAT') {
+            lineTotal = unitVal;
+            formula = `Sabit`;
+          } else if (basis === 'CW') {
+            lineTotal = cw * unitVal;
+            formula = `${fmt(cw, 1)} kg (CW) × ${fmt(unitVal)}`;
+          } else if (basis === 'GW') {
+            lineTotal = gw * unitVal;
+            formula = `${fmt(gw)} kg (GW) × ${fmt(unitVal)}`;
+          }
+          lineTotal = Math.round(lineTotal * 100) / 100;
+          if (due === 'A') ocAgent += lineTotal;
+          else ocCarrier += lineTotal;
+          ocLines.push(`${code}${due} (${formula}) = ${fmt(lineTotal)} ${cur}`);
+        }
+      });
+
+      ocAgent = Math.round(ocAgent * 100) / 100;
+      ocCarrier = Math.round(ocCarrier * 100) / 100;
+      const ocTotal = Math.round((ocAgent + ocCarrier) * 100) / 100;
+
+      const grandTotal = Math.round((wc + vcCur + ocTotal) * 100) / 100;
+
+      // UI GÜNCELLE
       document.getElementById('outRoute').textContent = rota;
-      const badge = document.getElementById('outValBadge');
-      if (dvcUsd <= 0) {
-        badge.textContent = 'NVD / Normal GCR';
-        badge.className = 'status-pill normal';
-      } else if (isVal) {
-        badge.textContent = 'VAL – Değerli Kargo';
-        badge.className = 'status-pill val';
-      } else {
-        badge.textContent = 'Normal GCR';
-        badge.className = 'status-pill normal';
-      }
+      const badge = document.getElementById('outRateBadge');
+      badge.textContent = badgeText;
+      badge.className = 'status-pill ' + badgeClass;
+      document.getElementById('outPayBadge').textContent = 'Payment: ' + payType;
 
-      document.getElementById('outTotal').textContent = `${fmt(total)} ${cur}`;
+      document.getElementById('outTotal').textContent = `${fmt(grandTotal)} ${cur}`;
       document.getElementById('outCW').textContent = `${fmt(cw, 1)} kg`;
       document.getElementById('outWeightDetail').textContent = hasDims
         ? `GW: ${fmt(gw)} kg | VW: ${fmt(vw, 3)} kg`
@@ -824,12 +1467,17 @@
       document.getElementById('outRateApplied').textContent = wcDesc;
       document.getElementById('outVC').textContent = `${fmt(vcCur)} ${cur}`;
       document.getElementById('outVCUsd').textContent = `${fmt(vcUsd)} USD`;
-      document.getElementById('outValPerKg').textContent = (dvcUsd > 0 && gw > 0) ? `${fmt(valPerKg)} USD/kg` : 'NVD';
-      document.getElementById('outValStatus').textContent = (dvcUsd > 0 && gw > 0)
-        ? (isVal ? '≥ 1.000 USD/kg → VAL' : '< 1.000 USD/kg → VAL değil')
-        : 'Eşik: 1.000 USD/kg';
+      document.getElementById('outOC').textContent = `${fmt(ocTotal)} ${cur}`;
+      document.getElementById('outOCSplit').textContent = `Due Agent (A): ${fmt(ocAgent)} | Due Carrier (C): ${fmt(ocCarrier)}`;
 
-      // Adımlar
+      document.getElementById('outValPerKg').textContent = (dvcUsd > 0 && gw > 0)
+        ? `Rate Class: ${rateClassCode}  |  ${fmt(valPerKg)} USD/kg`
+        : `Rate Class: ${rateClassCode}  |  NVD`;
+      document.getElementById('outValStatus').textContent = (dvcUsd > 0 && gw > 0)
+        ? (isAutoVal ? '≥ 1.000 USD/kg → Otomatik VAL Aktif' : '< 1.000 USD/kg → VAL değil')
+        : 'Değer beyanı yok (NVD)';
+
+      // ADIMLAR
       const steps = [
         {
           title: '1) Ücretlendirilebilir Ağırlık (Chargeable Weight – CW)',
@@ -842,11 +1490,11 @@
           body: (dvcUsd > 0 && gw > 0)
             ? (dvcCur === 'EUR' ? `DVC (USD) = ${fmt(dvc)} EUR × ${eurUsd} = ${fmt(dvcUsd)} USD\n` : `DVC = ${fmt(dvcUsd)} USD\n`) +
               `Birim Değer = ${fmt(dvcUsd)} ÷ ${fmt(gw)} kg = ${fmt(valPerKg)} USD/kg\n` +
-              (isVal ? '≥ 1.000 USD/kg olduğu için DEĞERLİ KARGO (VAL) uygulanır.' : '< 1.000 USD/kg olduğu için VAL değildir (Normal GCR).')
-            : 'NVD (Değer beyanı yok) → Normal GCR.'
+              (isAutoVal ? '≥ 1.000 USD/kg olduğu için DEĞERLİ KARGO (VAL) uygulanır.' : '< 1.000 USD/kg olduğu için VAL değildir.')
+            : 'NVD (Değer beyanı yok).'
         },
         {
-          title: '3) Ağırlık Ücreti (Weight Charge – WC)',
+          title: `3) Ağırlık Ücreti (Weight Charge – WC | Rate Class: ${rateClassCode})`,
           body: wcStepText
         },
         {
@@ -854,10 +1502,14 @@
           body: vcStepText
         },
         {
-          title: '5) Genel Toplam',
-          body: otherCharges > 0
-            ? `WC (${fmt(wc)}) + VC (${fmt(vcCur)}) + Ek Ücret (${fmt(otherCharges)}) = ${fmt(total)} ${cur}`
-            : `WC (${fmt(wc)} ${cur}) + VC (${fmt(vcCur)} ${cur}) = ${fmt(total)} ${cur}`
+          title: '5) Diğer Ücretler (Other Charges)',
+          body: ocLines.length > 0
+            ? ocLines.join('\n') + `\nToplam Due Agent (A): ${fmt(ocAgent)} ${cur} | Due Carrier (C): ${fmt(ocCarrier)} ${cur}`
+            : 'Ek ücret girilmedi (0,00).'
+        },
+        {
+          title: `6) Genel Toplam (Payment: ${payType})`,
+          body: `WC (${fmt(wc)}) + VC (${fmt(vcCur)}) + Other Charges (${fmt(ocTotal)}) = ${fmt(grandTotal)} ${cur}`
         }
       ];
 
