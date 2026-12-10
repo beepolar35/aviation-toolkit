@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Aviation Toolkit — IATA Hava Kargo & Operasyon Asistanı</title>
+  <title>Aviation Toolkit — IATA Hava Kargo &amp; Operasyon Asistanı</title>
   <style>
     :root {
       --bg: #0b1120;
@@ -39,14 +39,14 @@
       position: sticky;
       top: 0;
       z-index: 50;
-      background: rgba(11, 17, 32, 0.92);
+      background: rgba(11, 17, 32, 0.94);
       backdrop-filter: blur(10px);
       border-bottom: 1px solid var(--border);
       padding: 12px 16px 0;
     }
 
     .topbar-inner {
-      max-width: 1180px;
+      max-width: 1200px;
       margin: 0 auto;
     }
 
@@ -152,8 +152,13 @@
       color: var(--accent);
     }
 
+    .tab-pill.live {
+      background: rgba(34, 197, 94, 0.18);
+      color: #86efac;
+    }
+
     .container {
-      max-width: 1180px;
+      max-width: 1200px;
       margin: 0 auto;
       padding: 18px 16px 40px;
     }
@@ -215,6 +220,12 @@
     .btn-preset.primary {
       background: var(--accent-dark);
       border-color: var(--accent);
+      color: #fff;
+    }
+
+    .btn-preset.success {
+      background: #15803d;
+      border-color: #22c55e;
       color: #fff;
     }
 
@@ -291,20 +302,25 @@
       font-weight: 500;
     }
 
-    input, select {
+    input, select, textarea {
       width: 100%;
       background: #0b1120;
       color: var(--text);
       border: 1px solid var(--border);
       border-radius: 10px;
-      padding: 10px 11px;
-      font-size: 0.92rem;
+      padding: 9px 11px;
+      font-size: 0.9rem;
       font-family: inherit;
       outline: none;
       transition: border-color 0.15s ease;
     }
 
-    input:focus, select:focus {
+    textarea {
+      resize: vertical;
+      min-height: 60px;
+    }
+
+    input:focus, select:focus, textarea:focus {
       border-color: var(--accent);
     }
 
@@ -521,30 +537,11 @@
       border-radius: 999px;
     }
 
-    .status-pill.normal {
-      background: rgba(34, 197, 94, 0.15);
-      color: #86efac;
-    }
-
-    .status-pill.val {
-      background: rgba(245, 158, 11, 0.2);
-      color: #fcd34d;
-    }
-
-    .status-pill.ccr {
-      background: rgba(167, 139, 250, 0.2);
-      color: #ddd6fe;
-    }
-
-    .status-pill.scr {
-      background: rgba(56, 189, 248, 0.2);
-      color: #7dd3fc;
-    }
-
-    .status-pill.pay {
-      background: rgba(148, 163, 184, 0.18);
-      color: #e2e8f0;
-    }
+    .status-pill.normal { background: rgba(34, 197, 94, 0.15); color: #86efac; }
+    .status-pill.val { background: rgba(245, 158, 11, 0.2); color: #fcd34d; }
+    .status-pill.ccr { background: rgba(167, 139, 250, 0.2); color: #ddd6fe; }
+    .status-pill.scr { background: rgba(56, 189, 248, 0.2); color: #7dd3fc; }
+    .status-pill.pay { background: rgba(148, 163, 184, 0.18); color: #e2e8f0; }
 
     .total-box {
       display: flex;
@@ -585,21 +582,22 @@
       padding: 10px 12px;
     }
 
-    .kpi .k-label {
-      font-size: 0.73rem;
-      color: var(--muted);
+    .kpi .k-label { font-size: 0.73rem; color: var(--muted); }
+    .kpi .k-val { font-size: 1.02rem; font-weight: 700; margin-top: 2px; }
+    .kpi .k-sub { font-size: 0.73rem; color: var(--muted); margin-top: 2px; }
+
+    .btn-awb-jump {
+      width: 100%;
+      margin-top: 12px;
+      padding: 11px 14px;
+      background: linear-gradient(135deg, #0284c7, #2563eb);
+      color: #fff;
+      font-size: 0.88rem;
+      border: 1px solid rgba(56, 189, 248, 0.5);
     }
 
-    .kpi .k-val {
-      font-size: 1.02rem;
-      font-weight: 700;
-      margin-top: 2px;
-    }
-
-    .kpi .k-sub {
-      font-size: 0.73rem;
-      color: var(--muted);
-      margin-top: 2px;
+    .btn-awb-jump:hover {
+      opacity: 0.94;
     }
 
     .steps-box {
@@ -615,18 +613,8 @@
       padding: 10px 12px;
     }
 
-    .step-title {
-      font-weight: 700;
-      color: var(--text);
-      margin-bottom: 4px;
-      font-size: 0.85rem;
-    }
-
-    .step-body {
-      color: #cbd5e1;
-      font-size: 0.83rem;
-      white-space: pre-line;
-    }
+    .step-title { font-weight: 700; color: var(--text); margin-bottom: 4px; font-size: 0.85rem; }
+    .step-body { color: #cbd5e1; font-size: 0.83rem; white-space: pre-line; }
 
     .btn-copy {
       background: var(--surface-2);
@@ -640,29 +628,6 @@
       background: rgba(34, 197, 94, 0.2);
       border-color: var(--success);
       color: #86efac;
-    }
-
-    /* COMING SOON PLACEHOLDERS FOR NEXT STEPS */
-    .placeholder-card {
-      background: var(--surface);
-      border: 1px dashed var(--border);
-      border-radius: var(--radius);
-      padding: 40px 24px;
-      text-align: center;
-      max-width: 620px;
-      margin: 24px auto;
-    }
-
-    .placeholder-card h2 {
-      margin: 0 0 10px;
-      color: var(--accent);
-      font-size: 1.25rem;
-    }
-
-    .placeholder-card p {
-      color: var(--muted);
-      font-size: 0.92rem;
-      margin: 0 0 16px;
     }
 
     .check-inline {
@@ -681,11 +646,352 @@
       accent-color: var(--accent);
       margin: 0;
     }
+
+    /* =======================================================
+       TAB 2: INTERACTIVE AWB (AIR WAYBILL) & PRINT STYLES
+       ======================================================= */
+    .awb-layout {
+      display: grid;
+      grid-template-columns: 360px 1fr;
+      gap: 18px;
+      align-items: start;
+    }
+
+    @media (max-width: 1024px) {
+      .awb-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .mod7-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      margin-top: 5px;
+    }
+
+    .mod7-badge.ok {
+      background: rgba(34, 197, 94, 0.16);
+      color: #86efac;
+      border: 1px solid rgba(34, 197, 94, 0.4);
+    }
+
+    .mod7-badge.err {
+      background: rgba(239, 68, 68, 0.16);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.4);
+    }
+
+    .awb-paper-wrap {
+      overflow-x: auto;
+      padding-bottom: 8px;
+    }
+
+    /* REALISTIC IATA AIR WAYBILL SHEET */
+    .awb-sheet {
+      background: #ffffff;
+      color: #111827;
+      border-radius: 6px;
+      padding: 18px;
+      min-width: 720px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+      font-family: "Courier New", Courier, monospace;
+    }
+
+    .awb-top-strip {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      margin-bottom: 6px;
+      font-family: Arial, Helvetica, sans-serif;
+    }
+
+    .awb-no-group {
+      display: flex;
+      align-items: center;
+      border: 1.5px solid #111827;
+      font-family: "Courier New", Courier, monospace;
+      font-weight: 800;
+      font-size: 0.95rem;
+    }
+
+    .awb-no-group span {
+      padding: 3px 8px;
+      border-right: 1px solid #111827;
+    }
+
+    .awb-no-group span:last-child {
+      border-right: none;
+    }
+
+    .awb-doc-title {
+      text-align: right;
+    }
+
+    .awb-doc-title .main-t {
+      font-size: 1rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      color: #0f172a;
+    }
+
+    .awb-doc-title .sub-t {
+      font-size: 0.65rem;
+      color: #475569;
+    }
+
+    .awb-table {
+      width: 100%;
+      border-collapse: collapse;
+      border: 1.5px solid #111827;
+      table-layout: fixed;
+    }
+
+    .awb-table td, .awb-table th {
+      border: 1px solid #111827;
+      padding: 4px 6px;
+      vertical-align: top;
+      word-wrap: break-word;
+    }
+
+    .awb-lbl {
+      display: block;
+      font-family: Arial, Helvetica, sans-serif;
+      font-size: 0.57rem;
+      font-weight: 700;
+      color: #334155;
+      text-transform: uppercase;
+      letter-spacing: 0.02em;
+      margin-bottom: 2px;
+      line-height: 1.15;
+    }
+
+    .awb-val {
+      font-family: "Courier New", Courier, monospace;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: #000000;
+      white-space: pre-line;
+      min-height: 14px;
+    }
+
+    .awb-val.big {
+      font-size: 0.9rem;
+    }
+
+    .awb-val.center {
+      text-align: center;
+    }
+
+    .awb-val.right {
+      text-align: right;
+    }
+
+    .awb-rate-tbl {
+      width: 100%;
+      border-collapse: collapse;
+      border-left: 1.5px solid #111827;
+      border-right: 1.5px solid #111827;
+      border-bottom: 1.5px solid #111827;
+      table-layout: fixed;
+    }
+
+    .awb-rate-tbl th {
+      border: 1px solid #111827;
+      border-top: none;
+      background: #f1f5f9;
+      font-family: Arial, Helvetica, sans-serif;
+      font-size: 0.56rem;
+      font-weight: 700;
+      color: #1e293b;
+      padding: 4px 4px;
+      text-align: center;
+      line-height: 1.15;
+    }
+
+    .awb-rate-tbl td {
+      border-left: 1px solid #111827;
+      border-right: 1px solid #111827;
+      border-bottom: 1px solid #111827;
+      padding: 6px 5px;
+      vertical-align: top;
+      font-family: "Courier New", Courier, monospace;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: #000;
+    }
+
+    .awb-charges-row {
+      display: grid;
+      grid-template-columns: 44% 56%;
+      border-left: 1.5px solid #111827;
+      border-right: 1.5px solid #111827;
+      border-bottom: 1.5px solid #111827;
+    }
+
+    .awb-charges-left {
+      border-right: 1px solid #111827;
+    }
+
+    .awb-mini-tbl {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+    }
+
+    .awb-mini-tbl th {
+      font-family: Arial, Helvetica, sans-serif;
+      font-size: 0.58rem;
+      font-weight: 700;
+      background: #f1f5f9;
+      border-bottom: 1px solid #111827;
+      border-right: 1px solid #111827;
+      padding: 3px 4px;
+      text-align: center;
+    }
+
+    .awb-mini-tbl th:last-child, .awb-mini-tbl td:last-child {
+      border-right: none;
+    }
+
+    .awb-mini-tbl td {
+      border-bottom: 1px solid #111827;
+      border-right: 1px solid #111827;
+      padding: 3px 5px;
+      font-family: "Courier New", Courier, monospace;
+      font-size: 0.76rem;
+      font-weight: 700;
+    }
+
+    .awb-mini-tbl tr:last-child td {
+      border-bottom: none;
+      background: #f8fafc;
+    }
+
+    .awb-mini-lbl {
+      font-family: Arial, Helvetica, sans-serif;
+      font-size: 0.55rem;
+      font-weight: 700;
+      color: #334155;
+      text-align: center;
+      display: block;
+      border-bottom: 1px solid #cbd5e1;
+      padding-bottom: 1px;
+      margin-bottom: 2px;
+    }
+
+    .awb-right-stack {
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+    }
+
+    .awb-oc-box {
+      padding: 5px 7px;
+      border-bottom: 1px solid #111827;
+      min-height: 82px;
+      flex: 1;
+    }
+
+    .awb-cert-box {
+      padding: 5px 7px;
+      border-bottom: 1px solid #111827;
+      font-family: Arial, Helvetica, sans-serif;
+      font-size: 0.54rem;
+      color: #334155;
+      line-height: 1.25;
+    }
+
+    .awb-exec-box {
+      padding: 6px 7px;
+      display: grid;
+      grid-template-columns: 1fr 1fr 1.2fr;
+      gap: 6px;
+    }
+
+    .awb-footer-strip {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 6px;
+      font-family: Arial, Helvetica, sans-serif;
+      font-size: 0.65rem;
+      color: #334155;
+    }
+
+    .awb-footer-no {
+      font-family: "Courier New", Courier, monospace;
+      font-size: 0.9rem;
+      font-weight: 800;
+      color: #000;
+    }
+
+    .x-mark {
+      display: inline-block;
+      font-weight: 900;
+      color: #000;
+      font-size: 0.85rem;
+    }
+
+    /* COMING SOON PLACEHOLDERS FOR STEP 3 */
+    .placeholder-card {
+      background: var(--surface);
+      border: 1px dashed var(--border);
+      border-radius: var(--radius);
+      padding: 40px 24px;
+      text-align: center;
+      max-width: 620px;
+      margin: 24px auto;
+    }
+
+    .placeholder-card h2 { margin: 0 0 10px; color: var(--accent); font-size: 1.25rem; }
+    .placeholder-card p { color: var(--muted); font-size: 0.92rem; margin: 0 0 16px; }
+
+    /* PRINT / PDF MODE: ONLY PRINT THE CLEAN AWB SHEET */
+    @media print {
+      @page {
+        size: A4 portrait;
+        margin: 10mm;
+      }
+      body {
+        background: #fff !important;
+        color: #000 !important;
+      }
+      .topbar, .no-print, #tab-cargo, #tab-codes, #tab-units {
+        display: none !important;
+      }
+      #tab-awb {
+        display: block !important;
+      }
+      .container {
+        max-width: 100% !important;
+        padding: 0 !important;
+        margin: 0 !important;
+      }
+      .awb-layout {
+        display: block !important;
+      }
+      .awb-paper-wrap {
+        overflow: visible !important;
+        padding: 0 !important;
+      }
+      .awb-sheet {
+        box-shadow: none !important;
+        padding: 0 !important;
+        min-width: 0 !important;
+        width: 100% !important;
+        border-radius: 0 !important;
+      }
+    }
   </style>
 </head>
 <body>
   <!-- ÜST BAR VE SEKME İSKELETİ -->
-  <div class="topbar">
+  <div class="topbar no-print">
     <div class="topbar-inner">
       <div class="brand-row">
         <div class="brand">
@@ -695,20 +1001,20 @@
             <span>IATA Hava Kargo &amp; Operasyon Asistanı</span>
           </div>
         </div>
-        <span class="version-badge">v1.2 · Faz 1</span>
+        <span class="version-badge">v1.5 · Faz 2</span>
       </div>
 
       <div class="nav-tabs" role="tablist">
-        <button class="nav-tab active" onclick="switchTab('cargo', this)">
-          📦 Hava Kargo (TACT) <span class="tab-pill">AKTİF</span>
+        <button class="nav-tab active" id="nav-cargo" onclick="switchTab('cargo', this)">
+          📦 Hava Kargo (TACT) <span class="tab-pill live">AKTİF</span>
         </button>
-        <button class="nav-tab" onclick="switchTab('awb', this)">
-          🧾 AWB Önizleme &amp; PDF <span class="tab-pill">ADIM 2</span>
+        <button class="nav-tab" id="nav-awb" onclick="switchTab('awb', this)">
+          🧾 AWB Önizleme &amp; PDF <span class="tab-pill live">AKTİF</span>
         </button>
-        <button class="nav-tab" onclick="switchTab('codes', this)">
+        <button class="nav-tab" id="nav-codes" onclick="switchTab('codes', this)">
           ⚠️ IMP / DGR Rehberi <span class="tab-pill">ADIM 3</span>
         </button>
-        <button class="nav-tab" onclick="switchTab('units', this)">
+        <button class="nav-tab" id="nav-units" onclick="switchTab('units', this)">
           📐 Birim Çevirici <span class="tab-pill">ADIM 3</span>
         </button>
       </div>
@@ -716,7 +1022,9 @@
   </div>
 
   <div class="container">
-    <!-- SEKME 1: HAVA KARGO (TACT) -->
+    <!-- =====================================================
+         SEKME 1: HAVA KARGO (TACT)
+         ===================================================== -->
     <section id="tab-cargo" class="tab-panel active">
       <div class="sub-header">
         <div class="sub-header-text">GCR, VAL, CCR (Sınıf), SCR (Özel Mal), Breakpoint, Valuation &amp; Other Charges</div>
@@ -747,10 +1055,22 @@
               <div class="field">
                 <label for="paymentType">Ödeme Şekli (AWB)</label>
                 <select id="paymentType" onchange="calculate()">
-                  <option value="PP">PP (Prepaid – Peşin)</option>
-                  <option value="CC">CC (Collect – Alıcı Ödemeli)</option>
-                  <option value="CP">CP (WT/VAL Collect / Karma)</option>
+                  <option value="PP">PP (Tümü Prepaid)</option>
+                  <option value="CC">CC (Tümü Collect)</option>
+                  <option value="CP">CP (WT/VAL Collect · Other Prepaid)</option>
+                  <option value="PC">PC (WT/VAL Prepaid · Other Collect)</option>
                 </select>
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="field">
+                <label for="piecesManual">Parça Sayısı (Adet — Boyut girilmezse)</label>
+                <input id="piecesManual" type="number" step="1" min="1" value="1" oninput="calculate()" />
+              </div>
+              <div class="field">
+                <label for="goodsDesc">Malın Cinsi (AWB – Nature of Goods)</label>
+                <input id="goodsDesc" type="text" placeholder="Örn: COMPUTER PARTS" oninput="calculate()" />
               </div>
             </div>
 
@@ -760,7 +1080,7 @@
             </div>
             <div id="dimList" class="dynamic-list"></div>
             <button class="btn-add" type="button" onclick="addDimRow()">+ Parça Boyutu Ekle (En × Boy × Yükseklik)</button>
-            <div class="hint">IATA hacim böleni: 6.000 cm³/kg. Boyut girilmezse doğrudan Brüt Ağırlık esas alınır.</div>
+            <div class="hint">IATA hacim böleni: 6.000 cm³/kg. Boyut girildiğinde parça sayısı otomatik olarak ölçülerdeki adetlerden toplanır.</div>
           </div>
 
           <!-- 2. TARİFE TİPİ & TACT TABLOSU -->
@@ -824,7 +1144,7 @@
                   <input id="scrRate" type="number" step="0.01" min="0" placeholder="Örn: 4.50" oninput="calculate()" />
                 </div>
               </div>
-              <div class="hint">CW, SCR minimum ağırlığının altındaysa sistem otomatik olarak SCR Breakpoint avantajını (Min Ağırlık × SCR Fiyatı) GCR ile kıyaslar ve ucuz olanı seçer.</div>
+              <div class="hint">CW, SCR minimum ağırlığının altındaysa sistem otomatik olarak SCR Breakpoint avantajını GCR ile kıyaslar ve ucuz olanı seçer.</div>
             </div>
 
             <div class="form-row three">
@@ -885,7 +1205,7 @@
             <div class="hint">Brüt kg başına DVC ≥ 1.000 USD ise otomatik VAL devreye girer. Değer ücreti oranı: %0,75 (0,0075).</div>
           </div>
 
-          <!-- 4. OTHER CHARGES (EK ÜCRETLER) -->
+          <!-- 4. OTHER CHARGES -->
           <div class="card">
             <h2>4. Diğer Ücretler (Other Charges — AWB Kutu 23)</h2>
             <div class="quick-chips">
@@ -945,6 +1265,10 @@
                 <div class="k-sub" id="outValStatus">Eşik: 1.000 USD/kg (Gerçek Brüt Ağırlık)</div>
               </div>
             </div>
+
+            <button type="button" class="btn-awb-jump" onclick="openAwbTab()">
+              🧾 Bu Hesabı AWB Konşimentosunda Gör &amp; PDF Al →
+            </button>
           </div>
 
           <div class="card">
@@ -958,15 +1282,394 @@
       </div>
     </section>
 
-    <!-- SEKME 2: AWB ÖNİZLEME (ADIM 2) -->
+    <!-- =====================================================
+         SEKME 2: İNTERAKTİF AWB ÖNİZLEME & PDF
+         ===================================================== -->
     <section id="tab-awb" class="tab-panel">
-      <div class="placeholder-card">
-        <h2>🧾 İnteraktif AWB (Konşimento) &amp; PDF Ekranı</h2>
-        <p>Bu sekme <strong>Adım 2</strong>'de aktif olacak. İlk sekmede hesapladığın tüm değerler (CW, Rate Class, Weight Charge, Valuation Charge, Due Agent / Due Carrier, PP/CC) gerçek bir Air Waybill taslağındaki kutucuklara otomatik yerleşecek ve tek tıkla PDF olarak kaydedilebilecek.</p>
+      <div class="sub-header no-print">
+        <div class="sub-header-text">İlk sekmedeki tüm TACT hesaplamaları gerçek IATA Air Waybill (Res. 600a) kutucuklarına otomatik yerleşir.</div>
+        <div class="preset-bar">
+          <button class="btn-preset" onclick="switchTab('cargo', document.getElementById('nav-cargo'))">← Hesaplayıcıya Dön</button>
+          <button class="btn-preset purple" onclick="generateValidAwbSerial()">🎲 Geçerli AWB No Üret (Mod-7)</button>
+          <button class="btn-preset success" onclick="window.print()">🖨️ PDF Kaydet / Yazdır</button>
+        </div>
+      </div>
+
+      <div class="awb-layout">
+        <!-- SOL: AWB BELGE BİLGİLERİ FORMU (YAZDIRIRKEN GİZLENİR) -->
+        <div class="no-print">
+          <div class="card">
+            <h2>AWB Belge &amp; Taraf Bilgileri</h2>
+
+            <div class="form-row">
+              <div class="field">
+                <label for="awbAirline">Havayolu (Prefix)</label>
+                <select id="awbAirline" onchange="renderAwb()">
+                  <option value="235|TK|TURKISH AIRLINES">235 · TK (Turkish Airlines)</option>
+                  <option value="020|LH|LUFTHANSA CARGO">020 · LH (Lufthansa Cargo)</option>
+                  <option value="176|EK|EMIRATES SKYCARGO">176 · EK (Emirates SkyCargo)</option>
+                  <option value="157|QR|QATAR AIRWAYS CARGO">157 · QR (Qatar Airways)</option>
+                  <option value="160|CX|CATHAY CARGO">160 · CX (Cathay Pacific)</option>
+                  <option value="057|AF|AIR FRANCE CARGO">057 · AF (Air France)</option>
+                  <option value="125|BA|BRITISH AIRWAYS">125 · BA (British Airways)</option>
+                  <option value="618|SQ|SINGAPORE AIRLINES">618 · SQ (Singapore Airlines)</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="awbSerial">AWB Seri No (8 Hane · Mod-7)</label>
+                <input id="awbSerial" type="text" maxlength="9" value="12345675" oninput="renderAwb()" />
+                <div id="mod7Status"></div>
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="field">
+                <label for="awbFlight">Uçuş No / Tarih</label>
+                <input id="awbFlight" type="text" value="TK0070 / 11DEC26" oninput="renderAwb()" />
+              </div>
+              <div class="field">
+                <label for="awbCustomsVal">Gümrük Değeri (DVCu)</label>
+                <input id="awbCustomsVal" type="text" value="NCV" placeholder="NCV veya tutar" oninput="renderAwb()" />
+              </div>
+            </div>
+
+            <div class="field" style="margin-bottom:10px;">
+              <label for="awbShipper">Gönderici (Shipper's Name &amp; Address)</label>
+              <textarea id="awbShipper" oninput="renderAwb()">EGE HAVACILIK LOJISTIK LTD. STI.
+GAZIEMIR SARNIC, IZMIR
+TURKEY</textarea>
+            </div>
+
+            <div class="field" style="margin-bottom:10px;">
+              <label for="awbConsignee">Alıcı (Consignee's Name &amp; Address)</label>
+              <textarea id="awbConsignee" oninput="renderAwb()">ASIA PACIFIC TECH IMPORTS LTD.
+KOWLOON BAY, HONG KONG</textarea>
+            </div>
+
+            <div class="form-row">
+              <div class="field">
+                <label for="awbAgent">Acente (Issuing Carrier's Agent)</label>
+                <input id="awbAgent" type="text" value="IZMIR CARGO SERVICES / IZMIR" oninput="renderAwb()" />
+              </div>
+              <div class="field">
+                <label for="awbAgentCode">Acente IATA Kodu</label>
+                <input id="awbAgentCode" type="text" value="88-4 7102/0001" oninput="renderAwb()" />
+              </div>
+            </div>
+
+            <div class="field" style="margin-bottom:10px;">
+              <label for="awbHandling">Handling Information (Özel Talimatlar)</label>
+              <input id="awbHandling" type="text" value="HANDLE WITH CARE - KEEP DRY" oninput="renderAwb()" />
+            </div>
+
+            <div class="form-row">
+              <div class="field">
+                <label for="awbExecPlace">Düzenleme Yeri</label>
+                <input id="awbExecPlace" type="text" value="ISTANBUL, TR" oninput="renderAwb()" />
+              </div>
+              <div class="field">
+                <label for="awbExecDate">Düzenleme Tarihi</label>
+                <input id="awbExecDate" type="text" value="11 DEC 2026" oninput="renderAwb()" />
+              </div>
+            </div>
+
+            <div class="hint"><strong>Mod-7 Kuralı:</strong> IATA AWB seri numarasının 8. hanesi, ilk 7 hanenin 7'ye bölümünden kalan sayıya eşit olmak zorundadır (Örn: <code>1234567 ÷ 7 → kalan 5</code>).</div>
+          </div>
+        </div>
+
+        <!-- SAĞ: GERÇEKÇİ IATA AIR WAYBILL BELGESİ -->
+        <div class="awb-paper-wrap">
+          <div class="awb-sheet" id="awbSheet">
+            <!-- ÜST ŞERİT -->
+            <div class="awb-top-strip">
+              <div class="awb-no-group">
+                <span id="pPrefix">235</span>
+                <span id="pOriginTop">IST</span>
+                <span id="pSerialTop">1234 5675</span>
+              </div>
+              <div class="awb-doc-title">
+                <div class="main-t">AIR WAYBILL</div>
+                <div class="sub-t">NON-NEGOTIABLE · ISSUED BY <span id="pCarrierTitle">TURKISH AIRLINES</span></div>
+              </div>
+            </div>
+
+            <!-- ÜST KUTULAR TABLOSU -->
+            <table class="awb-table">
+              <colgroup>
+                <col style="width:50%;" />
+                <col style="width:50%;" />
+              </colgroup>
+              <tr>
+                <td>
+                  <span class="awb-lbl">Shipper's Name and Address</span>
+                  <div class="awb-val" id="pShipper"></div>
+                </td>
+                <td>
+                  <span class="awb-lbl">Not Negotiable · Air Waybill (Air Consignment Note)</span>
+                  <div class="awb-val big" id="pCarrierBox" style="margin:4px 0;">TURKISH AIRLINES</div>
+                  <div style="font-family:Arial,sans-serif; font-size:0.53rem; color:#475569; line-height:1.25;">
+                    Copies 1, 2 and 3 of this Air Waybill are originals and have the same validity.
+                    It is agreed that the goods described herein are accepted in apparent good order and condition (except as noted) for carriage SUBJECT TO THE CONDITIONS OF CONTRACT.
+                  </div>
+                </td>
+              </tr>
+              <tr>
+                <td>
+                  <span class="awb-lbl">Consignee's Name and Address</span>
+                  <div class="awb-val" id="pConsignee"></div>
+                </td>
+                <td>
+                  <span class="awb-lbl">Accounting Information</span>
+                  <div class="awb-val" id="pAccounting">FREIGHT PREPAID / COLLECT AS SHOWN BELOW</div>
+                </td>
+              </tr>
+              <tr>
+                <td>
+                  <span class="awb-lbl">Issuing Carrier's Agent Name and City</span>
+                  <div class="awb-val" id="pAgent"></div>
+                </td>
+                <td rowspan="2" style="padding:0;">
+                  <table style="width:100%; border-collapse:collapse; table-layout:fixed;">
+                    <tr>
+                      <td style="border:none; border-bottom:1px solid #111827; border-right:1px solid #111827; width:20%;">
+                        <span class="awb-lbl">Currency</span>
+                        <div class="awb-val center" id="pCur">EUR</div>
+                      </td>
+                      <td style="border:none; border-bottom:1px solid #111827; border-right:1px solid #111827; width:14%;">
+                        <span class="awb-lbl">CHGS</span>
+                        <div class="awb-val center" id="pChgsCode">CP</div>
+                      </td>
+                      <td style="border:none; border-bottom:1px solid #111827; border-right:1px solid #111827; width:16%;">
+                        <span class="awb-lbl">WT/VAL<br/>PPD | COLL</span>
+                        <div class="awb-val center" id="pWtValFlags"></div>
+                      </td>
+                      <td style="border:none; border-bottom:1px solid #111827; border-right:1px solid #111827; width:16%;">
+                        <span class="awb-lbl">Other<br/>PPD | COLL</span>
+                        <div class="awb-val center" id="pOtherFlags"></div>
+                      </td>
+                      <td style="border:none; border-bottom:1px solid #111827; width:34%;">
+                        <span class="awb-lbl">Declared Value for Carriage</span>
+                        <div class="awb-val center" id="pDvc">NVD</div>
+                      </td>
+                    </tr>
+                    <tr>
+                      <td colspan="3" style="border:none; border-right:1px solid #111827;">
+                        <span class="awb-lbl">Amount of Insurance</span>
+                        <div class="awb-val center">XXX</div>
+                      </td>
+                      <td colspan="2" style="border:none;">
+                        <span class="awb-lbl">Declared Value for Customs</span>
+                        <div class="awb-val center" id="pDvcu">NCV</div>
+                      </td>
+                    </tr>
+                  </table>
+                </td>
+              </tr>
+              <tr>
+                <td style="padding:0;">
+                  <table style="width:100%; border-collapse:collapse; table-layout:fixed;">
+                    <tr>
+                      <td style="border:none; border-right:1px solid #111827; width:55%;">
+                        <span class="awb-lbl">Agent's IATA Code</span>
+                        <div class="awb-val" id="pAgentCode"></div>
+                      </td>
+                      <td style="border:none; width:45%;">
+                        <span class="awb-lbl">Airport of Departure</span>
+                        <div class="awb-val" id="pOriginFull">IST</div>
+                      </td>
+                    </tr>
+                  </table>
+                </td>
+              </tr>
+              <tr>
+                <td style="padding:0;">
+                  <table style="width:100%; border-collapse:collapse; table-layout:fixed;">
+                    <tr>
+                      <td style="border:none; border-right:1px solid #111827; width:22%;">
+                        <span class="awb-lbl">To</span>
+                        <div class="awb-val center big" id="pDestCode">HKG</div>
+                      </td>
+                      <td style="border:none; border-right:1px solid #111827; width:28%;">
+                        <span class="awb-lbl">By First Carrier</span>
+                        <div class="awb-val center big" id="pCarrierCode">TK</div>
+                      </td>
+                      <td style="border:none; width:50%;">
+                        <span class="awb-lbl">Airport of Destination</span>
+                        <div class="awb-val" id="pDestFull">HKG</div>
+                      </td>
+                    </tr>
+                  </table>
+                </td>
+                <td style="padding:0;">
+                  <table style="width:100%; border-collapse:collapse; table-layout:fixed;">
+                    <tr>
+                      <td style="border:none; border-right:1px solid #111827; width:55%;">
+                        <span class="awb-lbl">Requested Flight / Date</span>
+                        <div class="awb-val" id="pFlight"></div>
+                      </td>
+                      <td style="border:none; width:45%;">
+                        <span class="awb-lbl">Special Handling (IMP)</span>
+                        <div class="awb-val" id="pImpAuto">—</div>
+                      </td>
+                    </tr>
+                  </table>
+                </td>
+              </tr>
+              <tr>
+                <td colspan="2">
+                  <span class="awb-lbl">Handling Information</span>
+                  <div class="awb-val" id="pHandling"></div>
+                </td>
+              </tr>
+            </table>
+
+            <!-- ANA ÜCRETLENDİRME TABLOSU (RATE DESCRIPTION) -->
+            <table class="awb-rate-tbl">
+              <colgroup>
+                <col style="width:7%;" />
+                <col style="width:10%;" />
+                <col style="width:4%;" />
+                <col style="width:7%;" />
+                <col style="width:10%;" />
+                <col style="width:11%;" />
+                <col style="width:11%;" />
+                <col style="width:12%;" />
+                <col style="width:28%;" />
+              </colgroup>
+              <thead>
+                <tr>
+                  <th>No. of<br/>Pieces<br/>RCP</th>
+                  <th>Gross<br/>Weight</th>
+                  <th>kg<br/>lb</th>
+                  <th>Rate<br/>Class</th>
+                  <th>Commodity<br/>Item No.</th>
+                  <th>Chargeable<br/>Weight</th>
+                  <th>Rate /<br/>Charge</th>
+                  <th>Total</th>
+                  <th>Nature and Quantity of Goods<br/>(incl. Dimensions or Volume)</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr style="height:105px;">
+                  <td style="text-align:center;" id="pPieces">1</td>
+                  <td style="text-align:right;" id="pGross">2.7</td>
+                  <td style="text-align:center;">K</td>
+                  <td style="text-align:center;" id="pRateClass">M</td>
+                  <td style="text-align:center;" id="pCommItem"></td>
+                  <td style="text-align:right;" id="pCW">3.0</td>
+                  <td style="text-align:right;" id="pUnitRate">MIN</td>
+                  <td style="text-align:right;" id="pWcTotal">55.00</td>
+                  <td id="pGoods" style="white-space:pre-line; font-size:0.74rem;">COMPUTER PARTS</td>
+                </tr>
+                <tr style="background:#f8fafc;">
+                  <td style="text-align:center;" id="pPiecesSum">1</td>
+                  <td style="text-align:right;" id="pGrossSum">2.7</td>
+                  <td style="text-align:center;">K</td>
+                  <td colspan="4" style="font-family:Arial,sans-serif; font-size:0.6rem; color:#475569; text-align:right;">TOTAL WEIGHT CHARGE</td>
+                  <td style="text-align:right;" id="pWcTotalSum">55.00</td>
+                  <td style="font-family:Arial,sans-serif; font-size:0.6rem; color:#475569;" id="pVolSummary"></td>
+                </tr>
+              </tbody>
+            </table>
+
+            <!-- ALT BÖLÜM: PREPAID / COLLECT & OTHER CHARGES & İMZA -->
+            <div class="awb-charges-row">
+              <div class="awb-charges-left">
+                <table class="awb-mini-tbl">
+                  <colgroup>
+                    <col style="width:50%;" />
+                    <col style="width:50%;" />
+                  </colgroup>
+                  <thead>
+                    <tr>
+                      <th>Prepaid</th>
+                      <th>Collect</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td colspan="2" style="padding:2px 4px; background:#f8fafc;"><span class="awb-mini-lbl" style="border:none; margin:0;">Weight Charge</span></td>
+                    </tr>
+                    <tr>
+                      <td class="awb-val right" id="pWcPP">—</td>
+                      <td class="awb-val right" id="pWcCC">—</td>
+                    </tr>
+                    <tr>
+                      <td colspan="2" style="padding:2px 4px; background:#f8fafc;"><span class="awb-mini-lbl" style="border:none; margin:0;">Valuation Charge</span></td>
+                    </tr>
+                    <tr>
+                      <td class="awb-val right" id="pVcPP">—</td>
+                      <td class="awb-val right" id="pVcCC">—</td>
+                    </tr>
+                    <tr>
+                      <td colspan="2" style="padding:2px 4px; background:#f8fafc;"><span class="awb-mini-lbl" style="border:none; margin:0;">Total Other Charges Due Agent</span></td>
+                    </tr>
+                    <tr>
+                      <td class="awb-val right" id="pOcAgentPP">—</td>
+                      <td class="awb-val right" id="pOcAgentCC">—</td>
+                    </tr>
+                    <tr>
+                      <td colspan="2" style="padding:2px 4px; background:#f8fafc;"><span class="awb-mini-lbl" style="border:none; margin:0;">Total Other Charges Due Carrier</span></td>
+                    </tr>
+                    <tr>
+                      <td class="awb-val right" id="pOcCarrierPP">—</td>
+                      <td class="awb-val right" id="pOcCarrierCC">—</td>
+                    </tr>
+                    <tr>
+                      <td style="padding:4px 5px;">
+                        <span class="awb-mini-lbl">Total Prepaid</span>
+                        <div class="awb-val right big" id="pTotalPP">0.00</div>
+                      </td>
+                      <td style="padding:4px 5px;">
+                        <span class="awb-mini-lbl">Total Collect</span>
+                        <div class="awb-val right big" id="pTotalCC">0.00</div>
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+
+              <div class="awb-right-stack">
+                <div class="awb-oc-box">
+                  <span class="awb-lbl">Other Charges (Box 23)</span>
+                  <div class="awb-val" id="pOtherChargesList" style="font-size:0.75rem;">NONE</div>
+                </div>
+                <div class="awb-cert-box">
+                  Shipper certifies that the particulars on the face hereof are correct and that insofar as any part of the consignment contains dangerous goods, such part is properly described by name and is in proper condition for carriage by air according to the applicable Dangerous Goods Regulations.
+                  <div style="margin-top:8px; border-top:1px dotted #64748b; padding-top:2px; font-weight:700; text-align:center;">
+                    Signature of Shipper or his Agent
+                  </div>
+                </div>
+                <div class="awb-exec-box">
+                  <div>
+                    <span class="awb-lbl">Executed on (Date)</span>
+                    <div class="awb-val" id="pExecDate">11 DEC 2026</div>
+                  </div>
+                  <div>
+                    <span class="awb-lbl">at (Place)</span>
+                    <div class="awb-val" id="pExecPlace">ISTANBUL, TR</div>
+                  </div>
+                  <div>
+                    <span class="awb-lbl">Signature of Issuing Carrier</span>
+                    <div class="awb-val" id="pCarrierSig" style="font-size:0.7rem;">ISSUED ELECTRONICALLY</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- ALT ŞERİT -->
+            <div class="awb-footer-strip">
+              <span>ORIGINAL 3 (FOR SHIPPER) · Generated via Aviation Toolkit</span>
+              <span class="awb-footer-no" id="pAwbBottom">235-1234 5675</span>
+            </div>
+          </div>
+        </div>
       </div>
     </section>
 
-    <!-- SEKME 3: IMP / DGR REHBERİ (ADIM 3) -->
+    <!-- =====================================================
+         SEKME 3: IMP / DGR REHBERİ (ADIM 3)
+         ===================================================== -->
     <section id="tab-codes" class="tab-panel">
       <div class="placeholder-card">
         <h2>⚠️ IMP &amp; DGR Hızlı Arama Rehberi</h2>
@@ -974,7 +1677,9 @@
       </div>
     </section>
 
-    <!-- SEKME 4: BİRİM ÇEVİRİCİ (ADIM 3) -->
+    <!-- =====================================================
+         SEKME 4: BİRİM ÇEVİRİCİ (ADIM 3)
+         ===================================================== -->
     <section id="tab-units" class="tab-panel">
       <div class="placeholder-card">
         <h2>📐 Havacılık Birim Çevirici</h2>
@@ -986,12 +1691,19 @@
   <script>
     let currentRateMode = 'GCR';
     let lastPlainText = '';
+    let lastState = {};
 
     function switchTab(tabId, btnEl) {
       document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
       document.querySelectorAll('.nav-tab').forEach(b => b.classList.remove('active'));
       document.getElementById('tab-' + tabId).classList.add('active');
       if (btnEl) btnEl.classList.add('active');
+      if (tabId === 'awb') renderAwb();
+    }
+
+    function openAwbTab() {
+      switchTab('awb', document.getElementById('nav-awb'));
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
     function setRateMode(mode) {
@@ -1027,6 +1739,21 @@
         minimumFractionDigits: dec,
         maximumFractionDigits: dec
       });
+    }
+
+    function fmtEn(num, dec = 2) {
+      return Number(num).toLocaleString('en-US', {
+        minimumFractionDigits: dec,
+        maximumFractionDigits: dec
+      });
+    }
+
+    function parseNum(id, fallback = 0) {
+      const el = document.getElementById(id);
+      if (!el) return fallback;
+      const raw = String(el.value || '').replace(',', '.').trim();
+      const val = parseFloat(raw);
+      return Number.isFinite(val) ? val : fallback;
     }
 
     function addDimRow(l = '', w = '', h = '', pcs = 1) {
@@ -1100,6 +1827,8 @@
         setRateMode('GCR');
         document.getElementById('rota').value = 'IST - HKG';
         document.getElementById('grossWeight').value = '2.7';
+        document.getElementById('piecesManual').value = '1';
+        document.getElementById('goodsDesc').value = 'COMPUTER PARTS';
         document.getElementById('paymentType').value = 'CP';
         document.getElementById('tariffCurrency').value = 'EUR';
         document.getElementById('rateM').value = '55.00';
@@ -1108,10 +1837,15 @@
         addRateRow(500, 6.14);
         document.getElementById('dvc').value = '1450.00';
         document.getElementById('dvcCurrency').value = 'USD';
+        document.getElementById('awbFlight').value = 'TK0070 / 11DEC26';
+        document.getElementById('awbConsignee').value = 'ASIA PACIFIC TECH IMPORTS LTD.\nKOWLOON BAY, HONG KONG';
+        document.getElementById('awbHandling').value = 'FRAGILE ELECTRONICS - HANDLE WITH CARE';
       } else if (type === 'fra') {
         setRateMode('GCR');
         document.getElementById('rota').value = 'IST - FRA';
         document.getElementById('grossWeight').value = '1.8';
+        document.getElementById('piecesManual').value = '1';
+        document.getElementById('goodsDesc').value = 'INDUSTRIAL SPARE PARTS';
         document.getElementById('paymentType').value = 'PP';
         addDimRow(25, 25, 25, 1);
         document.getElementById('tariffCurrency').value = 'EUR';
@@ -1120,12 +1854,17 @@
         addRateRow(45, 8.00);
         document.getElementById('dvc').value = '450.00';
         document.getElementById('dvcCurrency').value = 'EUR';
+        document.getElementById('awbFlight').value = 'TK1587 / 11DEC26';
+        document.getElementById('awbConsignee').value = 'RHEIN MAIN LOGISTIK GMBH\nFRANKFURT AM MAIN, GERMANY';
+        document.getElementById('awbHandling').value = 'KEEP DRY - THIS SIDE UP';
       } else if (type === 'avi') {
         setRateMode('CCR');
         document.getElementById('ccrPreset').value = 'AVI';
         applyCcrPreset();
-        document.getElementById('rota').value = 'IST - LHR (AVI)';
+        document.getElementById('rota').value = 'IST - LHR';
         document.getElementById('grossWeight').value = '14.2';
+        document.getElementById('piecesManual').value = '1';
+        document.getElementById('goodsDesc').value = 'LIVE ANIMALS (PET DOG IN IATA CRATE)';
         document.getElementById('paymentType').value = 'PP';
         addDimRow(60, 45, 50, 1);
         document.getElementById('tariffCurrency').value = 'EUR';
@@ -1135,10 +1874,15 @@
         document.getElementById('dvc').value = '0';
         addOtherCharge('AWC', 'FLAT', 'C', 15);
         addOtherCharge('FSC', 'CW', 'C', 0.85);
+        document.getElementById('awbFlight').value = 'TK1979 / 11DEC26';
+        document.getElementById('awbConsignee').value = 'HEATHROW ANIMAL RECEPTION CENTRE\nLONDON, UNITED KINGDOM';
+        document.getElementById('awbHandling').value = 'AVI - LIVE ANIMAL - VENTILATED HOLD REQUIRED';
       } else if (type === 'scr') {
         setRateMode('SCR');
-        document.getElementById('rota').value = 'IST - JFK (SCR 0007)';
+        document.getElementById('rota').value = 'IST - JFK';
         document.getElementById('grossWeight').value = '88.4';
+        document.getElementById('piecesManual').value = '4';
+        document.getElementById('goodsDesc').value = 'FRESH FRUITS & VEGETABLES (SCR 0007)';
         document.getElementById('paymentType').value = 'PP';
         document.getElementById('scrCode').value = '0007';
         document.getElementById('scrMinWeight').value = '100';
@@ -1151,6 +1895,9 @@
         document.getElementById('dvc').value = '0';
         addOtherCharge('AWC', 'FLAT', 'C', 15);
         addOtherCharge('SSC', 'GW', 'C', 0.15);
+        document.getElementById('awbFlight').value = 'TK0001 / 11DEC26';
+        document.getElementById('awbConsignee').value = 'ATLANTIC FRESH IMPORTS INC.\nNEW YORK, NY, USA';
+        document.getElementById('awbHandling').value = 'PER - PERISHABLE CARGO - KEEP COOL (+2C/+8C)';
       }
 
       updateDynamicHeaders();
@@ -1161,6 +1908,8 @@
       setRateMode('GCR');
       document.getElementById('rota').value = '';
       document.getElementById('grossWeight').value = '';
+      document.getElementById('piecesManual').value = '1';
+      document.getElementById('goodsDesc').value = '';
       document.getElementById('dimList').innerHTML = '';
       document.getElementById('rateM').value = '';
       document.getElementById('rateN').value = '';
@@ -1207,17 +1956,15 @@
         }
       }
 
-      let isMin = false;
       if (bestCost < rateM) {
-        isMin = true;
-        appliedClass = 'M';
         return {
           cost: rateM,
           rateClass: 'M',
           label: `Minimum (M = ${fmt(rateM)} ${cur})`,
           stepText: `Hesaplanan (${bestLabel}) = ${fmt(bestCost)} ${cur}\n${fmt(bestCost)} ${cur} < Minimum M (${fmt(rateM)} ${cur}) → Minimum Ücret uygulanır: ${fmt(rateM)} ${cur}`,
           billedWeight: cw,
-          billedRate: rateM
+          billedRate: null,
+          isMin: true
         };
       }
 
@@ -1227,41 +1974,49 @@
         label: bestLabel,
         stepText: `${bestLabel} = ${fmt(bestCost)} ${cur}${bpNote}`,
         billedWeight: appliedCw,
-        billedRate: appliedRate
+        billedRate: appliedRate,
+        isMin: false
       };
     }
 
     function calculate() {
       const rota = document.getElementById('rota').value.trim() || 'ROTA BELİRTİLMEDİ';
-      const gw = parseFloat(document.getElementById('grossWeight').value) || 0;
+      const gw = parseNum('grossWeight', 0);
       const payType = document.getElementById('paymentType').value;
       const cur = document.getElementById('tariffCurrency').value;
-      const rateM = parseFloat(document.getElementById('rateM').value) || 0;
-      const rateN = parseFloat(document.getElementById('rateN').value) || 0;
-      const dvc = parseFloat(document.getElementById('dvc').value) || 0;
+      const rateM = parseNum('rateM', 0);
+      const rateN = parseNum('rateN', 0);
+      const dvc = parseNum('dvc', 0);
       const dvcCur = document.getElementById('dvcCurrency').value;
-      const eurUsd = parseFloat(document.getElementById('eurUsd').value) || 1.08644;
-      const limitPerKg = parseFloat(document.getElementById('liabilityLimit').value) || 20.84;
-      const valMult = parseFloat(document.getElementById('valMultiplier').value) || 2;
+      const eurUsd = parseNum('eurUsd', 1.08644) || 1.08644;
+      const limitPerKg = parseNum('liabilityLimit', 20.84);
+      const valMult = parseNum('valMultiplier', 2);
+      const goodsDesc = document.getElementById('goodsDesc').value.trim() || 'CONSOLIDATED GENERAL CARGO';
 
-      // 1. Hacimsel Ağırlık
+      // 1. Hacimsel Ağırlık & Parça Sayısı
       let totalVol = 0;
       let hasDims = false;
+      let dimPieces = 0;
       const dimDescs = [];
+      const dimAwbLines = [];
       document.querySelectorAll('#dimList .dim-row').forEach(row => {
         const inputs = row.querySelectorAll('input');
-        const l = parseFloat(inputs[0].value) || 0;
-        const w = parseFloat(inputs[1].value) || 0;
-        const h = parseFloat(inputs[2].value) || 0;
-        const pcs = parseFloat(inputs[3].value) || 1;
+        const l = parseFloat(String(inputs[0].value).replace(',', '.')) || 0;
+        const w = parseFloat(String(inputs[1].value).replace(',', '.')) || 0;
+        const h = parseFloat(String(inputs[2].value).replace(',', '.')) || 0;
+        const pcs = parseInt(inputs[3].value, 10) || 1;
         if (l > 0 && w > 0 && h > 0 && pcs > 0) {
           hasDims = true;
           totalVol += l * w * h * pcs;
+          dimPieces += pcs;
           dimDescs.push(`${pcs} adet × (${l}×${w}×${h} cm)`);
+          dimAwbLines.push(`${l}x${w}x${h} CM / ${pcs} PCS`);
         }
       });
 
+      const piecesTotal = hasDims ? dimPieces : Math.max(1, parseInt(document.getElementById('piecesManual').value, 10) || 1);
       const vw = hasDims ? totalVol / 6000 : 0;
+      const volCbm = hasDims ? totalVol / 1000000 : 0;
       const baseWeight = Math.max(gw, vw);
       const cw = roundHalfKg(baseWeight);
 
@@ -1274,8 +2029,8 @@
       const breaks = [];
       document.querySelectorAll('#rateList .rate-row').forEach(row => {
         const inputs = row.querySelectorAll('input');
-        const minW = parseFloat(inputs[0].value) || 0;
-        const r = parseFloat(inputs[1].value) || 0;
+        const minW = parseFloat(String(inputs[0].value).replace(',', '.')) || 0;
+        const r = parseFloat(String(inputs[1].value).replace(',', '.')) || 0;
         if (minW > 0 && r > 0) breaks.push({ weight: minW, rate: r });
       });
       breaks.sort((a, b) => a.weight - b.weight);
@@ -1285,11 +2040,17 @@
       let wcDesc = '—';
       let wcStepText = '';
       let rateClassCode = '—';
+      let awbRateClass = '';
+      let awbCommItem = '';
+      let awbBilledCw = cw;
+      let awbUnitRateText = '';
       let badgeText = 'Normal GCR';
       let badgeClass = 'normal';
+      let autoImpCodes = [];
 
       if (cw > 0) {
         if (isAutoVal) {
+          autoImpCodes.push('VAL');
           const valRate = rateN * valMult;
           const valMin = rateM * valMult;
           const rawValWc = cw * valRate;
@@ -1298,6 +2059,8 @@
           if (rawValWc < valMin) {
             wc = valMin;
             rateClassCode = 'M (VAL)';
+            awbRateClass = 'M';
+            awbUnitRateText = fmtEn(valMin);
             wcDesc = `VAL Minimum (${fmt(valMin)} ${cur})`;
             wcStepText = `Brüt kg başı değer ≥ 1.000 USD olduğu için otomatik VAL tarifesi (N ve M ×${valMult}) uygulanır.\n` +
               `Hesaplanan: ${fmt(cw, 1)} kg × ${fmt(valRate)} ${cur}/kg = ${fmt(rawValWc)} ${cur}\n` +
@@ -1305,12 +2068,19 @@
           } else {
             wc = rawValWc;
             rateClassCode = 'S (VAL)';
+            awbRateClass = 'S';
+            awbUnitRateText = fmtEn(valRate);
             wcDesc = `VAL (%${Math.round(valMult * 100)} N: ${fmt(valRate)}/kg)`;
             wcStepText = `Otomatik VAL: N tarifesi ×${valMult} uygulanır (${fmt(valRate)} ${cur}/kg).\n` +
               `${fmt(cw, 1)} kg × ${fmt(valRate)} = ${fmt(wc)} ${cur} (VAL Min: ${fmt(valMin)} ${cur})`;
           }
         } else if (currentRateMode === 'CCR') {
-          const pct = parseFloat(document.getElementById('ccrPercent').value) || 100;
+          const ccrType = document.getElementById('ccrPreset').value;
+          if (ccrType === 'AVI') autoImpCodes.push('AVI');
+          else if (ccrType.startsWith('HUM')) autoImpCodes.push('HUM');
+          else if (ccrType === 'VAL_MANUAL') autoImpCodes.push('VAL');
+
+          const pct = parseNum('ccrPercent', 100);
           const scaleMin = document.getElementById('ccrScaleMin').checked;
           const mult = pct / 100;
           const ccrRate = rateN * mult;
@@ -1324,6 +2094,8 @@
           if (rawCcr < ccrMin) {
             wc = ccrMin;
             rateClassCode = 'M';
+            awbRateClass = 'M';
+            awbUnitRateText = fmtEn(ccrMin);
             wcDesc = `CCR Min (${fmt(ccrMin)} ${cur})`;
             wcStepText = `Sınıf Tarifesi (CCR): N (${fmt(rateN)}) × %${pct} = ${fmt(ccrRate)} ${cur}/kg\n` +
               `Hesaplanan: ${fmt(cw, 1)} kg × ${fmt(ccrRate)} = ${fmt(rawCcr)} ${cur}\n` +
@@ -1331,14 +2103,16 @@
           } else {
             wc = rawCcr;
             rateClassCode = isSurcharge ? 'S' : 'R';
+            awbRateClass = rateClassCode;
+            awbUnitRateText = fmtEn(ccrRate);
             wcDesc = `CCR (${rateClassCode} %${pct}: ${fmt(ccrRate)}/kg)`;
             wcStepText = `Sınıf Tarifesi (CCR - Kod: ${rateClassCode}): N (${fmt(rateN)}) × %${pct} = ${fmt(ccrRate)} ${cur}/kg\n` +
               `${fmt(cw, 1)} kg × ${fmt(ccrRate)} = ${fmt(wc)} ${cur} (Min: ${fmt(ccrMin)} ${cur})`;
           }
         } else if (currentRateMode === 'SCR') {
           const scrCode = document.getElementById('scrCode').value.trim() || 'XXXX';
-          const scrMinW = parseFloat(document.getElementById('scrMinWeight').value) || 0;
-          const scrRate = parseFloat(document.getElementById('scrRate').value) || 0;
+          const scrMinW = parseNum('scrMinWeight', 0);
+          const scrRate = parseNum('scrRate', 0);
           const gcrRes = calculateGcrBest(cw, rateM, rateN, breaks, cur);
 
           if (scrMinW > 0 && scrRate > 0) {
@@ -1351,6 +2125,10 @@
               badgeText = `SCR (${scrCode})`;
               badgeClass = 'scr';
               rateClassCode = scrRawCost < rateM ? 'M' : 'C';
+              awbRateClass = rateClassCode;
+              awbCommItem = scrCode;
+              awbBilledCw = scrWeightUsed;
+              awbUnitRateText = scrRawCost < rateM ? fmtEn(rateM) : fmtEn(scrRate);
               const isBp = cw < scrMinW;
               wcDesc = isBp
                 ? `SCR Breakpoint → ${scrMinW} kg × ${fmt(scrRate)} (C/${scrCode})`
@@ -1361,9 +2139,12 @@
                 `\nUygulanan Weight Charge = ${fmt(wc)} ${cur} (Rate Class: ${rateClassCode})`;
             } else {
               wc = gcrRes.cost;
-              badgeText = 'GCR (SCR\'den Ucuz)';
+              badgeText = "GCR (SCR'den Ucuz)";
               badgeClass = 'normal';
               rateClassCode = gcrRes.rateClass;
+              awbRateClass = gcrRes.rateClass;
+              awbBilledCw = gcrRes.billedWeight;
+              awbUnitRateText = gcrRes.isMin ? fmtEn(rateM) : fmtEn(gcrRes.billedRate);
               wcDesc = gcrRes.label;
               wcStepText = `SCR (${scrCode}) hesabı: ${fmt(scrWeightUsed, 1)} kg × ${fmt(scrRate)} = ${fmt(scrEffectiveCost)} ${cur}\n` +
                 `GCR hesabı: ${gcrRes.stepText}\n→ GCR daha ucuz veya eşit olduğu için GCR uygulanır: ${fmt(wc)} ${cur}`;
@@ -1373,6 +2154,9 @@
             badgeText = 'GCR (SCR Eksik)';
             badgeClass = 'normal';
             rateClassCode = gcrRes.rateClass;
+            awbRateClass = gcrRes.rateClass;
+            awbBilledCw = gcrRes.billedWeight;
+            awbUnitRateText = gcrRes.isMin ? fmtEn(rateM) : fmtEn(gcrRes.billedRate);
             wcDesc = gcrRes.label;
             wcStepText = `SCR min. ağırlık ve fiyat girilmediği için GCR hesaplandı:\n${gcrRes.stepText}`;
           }
@@ -1380,6 +2164,9 @@
           const gcrRes = calculateGcrBest(cw, rateM, rateN, breaks, cur);
           wc = gcrRes.cost;
           rateClassCode = gcrRes.rateClass;
+          awbRateClass = gcrRes.rateClass;
+          awbBilledCw = gcrRes.billedWeight;
+          awbUnitRateText = gcrRes.isMin ? fmtEn(rateM) : fmtEn(gcrRes.billedRate);
           wcDesc = gcrRes.label;
           wcStepText = gcrRes.stepText;
           badgeText = dvcUsd <= 0 ? 'NVD / Normal GCR' : 'Normal GCR';
@@ -1417,20 +2204,21 @@
       let ocAgent = 0;
       let ocCarrier = 0;
       const ocLines = [];
+      const ocAwbLines = [];
 
       document.querySelectorAll('#ocList .oc-row').forEach(row => {
         const code = (row.querySelector('input[type="text"]').value.trim() || 'OTH').toUpperCase();
         const selects = row.querySelectorAll('select');
         const basis = selects[0].value;
         const due = selects[1].value;
-        const unitVal = parseFloat(row.querySelector('input[type="number"]').value) || 0;
+        const unitVal = parseFloat(String(row.querySelector('input[type="number"]').value).replace(',', '.')) || 0;
 
         if (unitVal > 0) {
           let lineTotal = 0;
           let formula = '';
           if (basis === 'FLAT') {
             lineTotal = unitVal;
-            formula = `Sabit`;
+            formula = 'Sabit';
           } else if (basis === 'CW') {
             lineTotal = cw * unitVal;
             formula = `${fmt(cw, 1)} kg (CW) × ${fmt(unitVal)}`;
@@ -1442,14 +2230,23 @@
           if (due === 'A') ocAgent += lineTotal;
           else ocCarrier += lineTotal;
           ocLines.push(`${code}${due} (${formula}) = ${fmt(lineTotal)} ${cur}`);
+          ocAwbLines.push(`${code}${due}: ${fmtEn(lineTotal)} ${cur}`);
         }
       });
 
       ocAgent = Math.round(ocAgent * 100) / 100;
       ocCarrier = Math.round(ocCarrier * 100) / 100;
       const ocTotal = Math.round((ocAgent + ocCarrier) * 100) / 100;
-
       const grandTotal = Math.round((wc + vcCur + ocTotal) * 100) / 100;
+
+      // STATE SAKLA (AWB SEKMESİ İÇİN)
+      lastState = {
+        rota, gw, vw, cw, awbBilledCw, piecesTotal, goodsDesc,
+        hasDims, dimAwbLines, volCbm,
+        payType, cur, dvc, dvcCur, dvcUsd,
+        wc, vcCur, vcUsd, ocAgent, ocCarrier, ocTotal, ocAwbLines, grandTotal,
+        awbRateClass, awbCommItem, awbUnitRateText, autoImpCodes
+      };
 
       // UI GÜNCELLE
       document.getElementById('outRoute').textContent = rota;
@@ -1523,6 +2320,159 @@
 
       lastPlainText = `=== ${rota} HAVA KARGO HESAPLAMASI ===\n\n` +
         steps.map(s => `${s.title}\n${s.body}`).join('\n\n');
+
+      // Eğer AWB sekmesi açıksa onu da anlık güncelle
+      if (document.getElementById('tab-awb').classList.contains('active')) {
+        renderAwb();
+      }
+    }
+
+    /* =====================================================
+       AWB MOD-7 & RENDER FONKSİYONLARI
+       ===================================================== */
+    function generateValidAwbSerial() {
+      const first7 = Math.floor(1000000 + Math.random() * 8999999);
+      const checkDigit = first7 % 7;
+      document.getElementById('awbSerial').value = String(first7) + String(checkDigit);
+      renderAwb();
+    }
+
+    function validateMod7(rawSerial) {
+      const digits = rawSerial.replace(/\D/g, '');
+      if (digits.length !== 8) {
+        return { valid: false, msg: `8 hane gerekli (şu an ${digits.length})`, formatted: rawSerial || '0000 0000' };
+      }
+      const first7 = parseInt(digits.slice(0, 7), 10);
+      const expected = first7 % 7;
+      const actual = parseInt(digits[7], 10);
+      const formatted = digits.slice(0, 4) + ' ' + digits.slice(4);
+      if (actual === expected) {
+        return { valid: true, msg: `✓ Mod-7 Geçerli (${first7} % 7 = ${expected})`, formatted };
+      }
+      return { valid: false, msg: `✗ Mod-7 Hatalı! Son hane ${expected} olmalı`, formatted };
+    }
+
+    function parseOriginDest(rotaStr) {
+      const clean = (rotaStr || '').toUpperCase().replace(/[^A-Z0-9\-\s\/]/g, '');
+      const parts = clean.split(/[\-\/\s]+/).filter(p => p.length >= 3);
+      return {
+        origin: parts[0] ? parts[0].slice(0, 3) : 'IST',
+        dest: parts[1] ? parts[1].slice(0, 3) : 'XXX'
+      };
+    }
+
+    function renderAwb() {
+      const s = lastState;
+      const [prefix, iata2, carrierName] = document.getElementById('awbAirline').value.split('|');
+      const rawSerial = document.getElementById('awbSerial').value;
+      const mod7 = validateMod7(rawSerial);
+
+      const mod7El = document.getElementById('mod7Status');
+      mod7El.innerHTML = `<span class="mod7-badge ${mod7.valid ? 'ok' : 'err'}">${mod7.msg}</span>`;
+
+      const { origin, dest } = parseOriginDest(s.rota);
+
+      document.getElementById('pPrefix').textContent = prefix;
+      document.getElementById('pOriginTop').textContent = origin;
+      document.getElementById('pSerialTop').textContent = mod7.formatted;
+      document.getElementById('pAwbBottom').textContent = `${prefix}-${mod7.formatted}`;
+      document.getElementById('pCarrierTitle').textContent = carrierName;
+      document.getElementById('pCarrierBox').textContent = carrierName;
+      document.getElementById('pCarrierCode').textContent = iata2;
+
+      document.getElementById('pShipper').textContent = document.getElementById('awbShipper').value.trim().toUpperCase();
+      document.getElementById('pConsignee').textContent = document.getElementById('awbConsignee').value.trim().toUpperCase();
+      document.getElementById('pAgent').textContent = document.getElementById('awbAgent').value.trim().toUpperCase();
+      document.getElementById('pAgentCode').textContent = document.getElementById('awbAgentCode').value.trim().toUpperCase();
+      document.getElementById('pOriginFull').textContent = origin;
+      document.getElementById('pDestCode').textContent = dest;
+      document.getElementById('pDestFull').textContent = dest;
+      document.getElementById('pFlight').textContent = document.getElementById('awbFlight').value.trim().toUpperCase();
+      document.getElementById('pHandling').textContent = document.getElementById('awbHandling').value.trim().toUpperCase();
+      document.getElementById('pDvcu').textContent = document.getElementById('awbCustomsVal').value.trim().toUpperCase() || 'NCV';
+      document.getElementById('pExecDate').textContent = document.getElementById('awbExecDate').value.trim().toUpperCase();
+      document.getElementById('pExecPlace').textContent = document.getElementById('awbExecPlace').value.trim().toUpperCase();
+
+      // Currency & Payment flags
+      document.getElementById('pCur').textContent = s.cur || 'EUR';
+      document.getElementById('pChgsCode').textContent = s.payType || 'PP';
+
+      const wtValIsPP = (s.payType === 'PP' || s.payType === 'PC');
+      const otherIsPP = (s.payType === 'PP' || s.payType === 'CP');
+
+      document.getElementById('pWtValFlags').innerHTML = wtValIsPP
+        ? '<span class="x-mark">X</span> &nbsp;|&nbsp; &nbsp;'
+        : '&nbsp; &nbsp;|&nbsp; <span class="x-mark">X</span>';
+      document.getElementById('pOtherFlags').innerHTML = otherIsPP
+        ? '<span class="x-mark">X</span> &nbsp;|&nbsp; &nbsp;'
+        : '&nbsp; &nbsp;|&nbsp; <span class="x-mark">X</span>';
+
+      document.getElementById('pAccounting').textContent =
+        `WT/VAL: ${wtValIsPP ? 'PREPAID' : 'COLLECT'}  |  OTHER CHARGES: ${otherIsPP ? 'PREPAID' : 'COLLECT'}`;
+
+      // DVC
+      document.getElementById('pDvc').textContent = s.dvc > 0
+        ? `${fmtEn(s.dvc)} ${s.dvcCur}`
+        : 'NVD';
+
+      // IMP Codes
+      document.getElementById('pImpAuto').textContent = (s.autoImpCodes && s.autoImpCodes.length > 0)
+        ? s.autoImpCodes.join(' / ')
+        : 'GCR';
+
+      // Rate Description Row
+      document.getElementById('pPieces').textContent = s.piecesTotal || 1;
+      document.getElementById('pPiecesSum').textContent = s.piecesTotal || 1;
+      document.getElementById('pGross').textContent = fmtEn(s.gw || 0, 1);
+      document.getElementById('pGrossSum').textContent = fmtEn(s.gw || 0, 1);
+      document.getElementById('pRateClass').textContent = s.awbRateClass || '';
+      document.getElementById('pCommItem').textContent = s.awbCommItem || '';
+      document.getElementById('pCW').textContent = fmtEn(s.awbBilledCw || 0, 1);
+      document.getElementById('pUnitRate').textContent = s.awbRateClass === 'M'
+        ? (s.awbUnitRateText || '')
+        : (s.awbUnitRateText || '');
+      document.getElementById('pWcTotal').textContent = fmtEn(s.wc || 0);
+      document.getElementById('pWcTotalSum').textContent = fmtEn(s.wc || 0);
+
+      let goodsText = (s.goodsDesc || 'GENERAL CARGO').toUpperCase();
+      if (s.hasDims && s.dimAwbLines.length > 0) {
+        goodsText += '\n\nDIMS:\n' + s.dimAwbLines.join('\n');
+        document.getElementById('pVolSummary').textContent = `VOL: ${fmtEn(s.volCbm, 3)} CBM (VW: ${fmtEn(s.vw, 2)} KG)`;
+      } else {
+        document.getElementById('pVolSummary').textContent = 'NO DIMENSIONS DECLARED';
+      }
+      document.getElementById('pGoods').textContent = goodsText;
+
+      // Prepaid / Collect Totals Split
+      const wcPP = wtValIsPP ? s.wc : 0;
+      const wcCC = wtValIsPP ? 0 : s.wc;
+      const vcPP = wtValIsPP ? s.vcCur : 0;
+      const vcCC = wtValIsPP ? 0 : s.vcCur;
+      const ocAgPP = otherIsPP ? s.ocAgent : 0;
+      const ocAgCC = otherIsPP ? 0 : s.ocAgent;
+      const ocCaPP = otherIsPP ? s.ocCarrier : 0;
+      const ocCaCC = otherIsPP ? 0 : s.ocCarrier;
+
+      const totalPP = Math.round((wcPP + vcPP + ocAgPP + ocCaPP) * 100) / 100;
+      const totalCC = Math.round((wcCC + vcCC + ocAgCC + ocCaCC) * 100) / 100;
+
+      const showVal = v => v > 0 ? fmtEn(v) : '—';
+      document.getElementById('pWcPP').textContent = showVal(wcPP);
+      document.getElementById('pWcCC').textContent = showVal(wcCC);
+      document.getElementById('pVcPP').textContent = showVal(vcPP);
+      document.getElementById('pVcCC').textContent = showVal(vcCC);
+      document.getElementById('pOcAgentPP').textContent = showVal(ocAgPP);
+      document.getElementById('pOcAgentCC').textContent = showVal(ocAgCC);
+      document.getElementById('pOcCarrierPP').textContent = showVal(ocCaPP);
+      document.getElementById('pOcCarrierCC').textContent = showVal(ocCaCC);
+
+      document.getElementById('pTotalPP').textContent = totalPP > 0 ? `${fmtEn(totalPP)} ${s.cur}` : '—';
+      document.getElementById('pTotalCC').textContent = totalCC > 0 ? `${fmtEn(totalCC)} ${s.cur}` : '—';
+
+      // Other Charges Box 23
+      document.getElementById('pOtherChargesList').textContent = (s.ocAwbLines && s.ocAwbLines.length > 0)
+        ? s.ocAwbLines.join('\n')
+        : 'NONE';
     }
 
     function copySteps() {
@@ -1554,7 +2504,10 @@
     }
 
     // Başlangıçta tahtadaki IST-HKG sorusunu yükle
-    loadPreset('hkg');
+    document.addEventListener('DOMContentLoaded', () => {
+      loadPreset('hkg');
+      renderAwb();
+    });
   </script>
 </body>
 </html>
