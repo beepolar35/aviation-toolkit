@@ -1,0 +1,56 @@
+[
+  {
+    "id": "senaryo_1",
+    "baslik": "Standart Yanıcı Sıvı Sevkiyatı",
+    "zorluk": "Kolay",
+    "maddeId": "un1263",
+    "gorev": "5 L boyutundaki boya (UN 1263) kolisini yolcu ve kargo uçağı kabulüne uygun şekilde etiketle.",
+    "ipucu": "Ön yüzeyde birincil tehlike etiketi, sıvı madde olduğu için iki yan yüzeyde ise yön okları bulunmalıdır.",
+    "kuralReferansi": "IATA DGR 7.2.4.4 & 7.2.6.1"
+  },
+  {
+    "id": "senaryo_2",
+    "baslik": "Lityum İyon Batarya — Kargo Uçağı Kısıtı",
+    "zorluk": "Orta",
+    "maddeId": "un3480",
+    "gorev": "12 kg tek başına taşınan Lityum İyon pil kolisini (UN 3480) kurallara uygun hale getir.",
+    "ipucu": "Standart Class 9 yerine Class 9A (Lityum) kullan ve CAO etiketini aynı yüzeye yerleştir.",
+    "kuralReferansi": "IATA DGR PI 965 & 7.2.4.2"
+  },
+  {
+    "id": "senaryo_3",
+    "baslik": "İkincil Tehlikeli Sıvı (Metanol)",
+    "zorluk": "Orta",
+    "maddeId": "un1230",
+    "gorev": "1 L Metanol (UN 1230) kolisi için hem birincil hem ikincil tehlike gereksinimlerini tamamla.",
+    "ipucu": "Class 3 ve Class 6.1 etiketlerini ön yüzeyde çakışmadan yerleştir; yan yüzeylerde yön oklarını unutma.",
+    "kuralReferansi": "IATA DGR 7.2.3.1 & 7.2.6.2"
+  },
+  {
+    "id": "senaryo_4",
+    "baslik": "Yüksek Hacimli Yanıcı Sıvı (CAO Sınırı)",
+    "zorluk": "Zor",
+    "maddeId": "un1090",
+    "gorev": "20 L Aseton (UN 1090) gönderisini uçak kısıtı ve fiziksel haline dikkat ederek hazırla.",
+    "ipucu": "Miktar yolcu uçağı limitini aştığı için CAO zorunludur; sıvı kuralı gereği iki yan yüzeyde de yön oku gerekir.",
+    "kuralReferansi": "IATA DGR PI 364 & 7.2.4.2"
+  },
+  {
+    "id": "senaryo_5",
+    "baslik": "Kuru Buz Soğutucu Gönderisi",
+    "zorluk": "Kolay",
+    "maddeId": "un1845",
+    "gorev": "10 kg Kuru Buz (UN 1845) içeren koliyi gereksiz etiket koymadan doğru şekilde hazırla.",
+    "ipucu": "Katı madde olduğu için yön oku gerekmez; sadece Class 9 etiketi yeterlidir.",
+    "kuralReferansi": "IATA DGR PI 954"
+  },
+  {
+    "id": "senaryo_6",
+    "baslik": "Asitli Akü Sevkiyatı",
+    "zorluk": "Orta",
+    "maddeId": "un2794",
+    "gorev": "15 kg asit dolu ıslak aküyü (UN 2794) sızıntı ve aşındırıcı kurallarına göre etiketle.",
+    "ipucu": "Ön yüzeye Class 8 ekle, akünün dik kalması için Sol ve Sağ yan yüzeylere yön oklarını yerleştir.",
+    "kuralReferansi": "IATA DGR PI 870 & 7.2.4.4"
+  }
+]
