@@ -132,6 +132,33 @@
     ::-webkit-scrollbar-thumb:hover {
       background: #94a3b8;
     }
+
+    /* Gerçek IATA DGD Kırmızı-Beyaz Taramalı Kenarlık */
+    .dgd-border {
+      background: repeating-linear-gradient(
+        45deg,
+        #dc2626 0px,
+        #dc2626 10px,
+        #ffffff 10px,
+        #ffffff 20px
+      );
+      padding: 6px;
+      border-radius: 14px;
+      box-shadow: 0 10px 25px -8px rgba(15, 23, 42, 0.18);
+    }
+    .dgd-crossed {
+      position: relative;
+      opacity: 0.5;
+      background-color: #f8fafc;
+    }
+    .dgd-crossed::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to top right, transparent 47%, #dc2626 48%, #dc2626 52%, transparent 53%),
+                  linear-gradient(to bottom right, transparent 47%, #dc2626 48%, #dc2626 52%, transparent 53%);
+      pointer-events: none;
+    }
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -165,7 +192,7 @@
         </div>
       </div>
 
-      <!-- Alt Satır: Taşmayan, Duyarlı 4 Ana Sekme -->
+      <!-- Alt Satır: Taşmayan, Duyarlı 5 Ana Sekme -->
       <nav class="flex flex-wrap items-center gap-1.5 bg-slate-800/80 p-1.5 rounded-xl border border-slate-700/80">
         <button id="tabBtn-sandbox" onclick="switchTab('sandbox')" class="tab-btn flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-[#0284c7] text-white shadow">
           <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
@@ -176,6 +203,12 @@
           <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
           <span id="examTabLabel">Kabul Sınavı (6 Senaryo)</span>
           <span id="examScoreBadge" class="px-1.5 py-0.5 text-[10px] font-bold bg-amber-500 text-slate-950 rounded-md">0/6</span>
+        </button>
+
+        <button id="tabBtn-acceptance" onclick="switchTab('acceptance')" class="tab-btn flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-300 hover:text-white hover:bg-slate-700/60">
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="M9 15l2 2 4-4"/></svg>
+          <span>Kabul / Red (DGD)</span>
+          <span id="acceptanceScoreBadge" class="px-1.5 py-0.5 text-[10px] font-bold bg-rose-500 text-white rounded-md">0/6</span>
         </button>
 
         <button id="tabBtn-matrix" onclick="switchTab('matrix')" class="tab-btn flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-300 hover:text-white hover:bg-slate-700/60">
@@ -470,7 +503,201 @@
     </section>
 
     <!-- ========================================================= -->
-    <!-- SEKME 3: İNTERAKTİF IATA TABLO 9.3.A AYRIŞTIRMA MATRİSİ  -->
+    <!-- SEKME 3: KABUL / RED (ACCEPTANCE CHECK) + MİNİ DGD        -->
+    <!-- ========================================================= -->
+    <section id="view-acceptance" class="hidden space-y-4">
+      <!-- Üst Vaka Seçici Çubuğu -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
+          <div>
+            <h2 class="text-base sm:text-lg font-extrabold text-slate-900">Hava Kargo Kabul / Red (Acceptance Check)</h2>
+            <p class="text-xs text-slate-500">Kargo Kabul Memuru olarak depoya gelen koliyi 3 yüzeyinden inceleyin, sağdaki Mini DGD beyannamesiyle çapraz kontrol yapın ve karar verin.</p>
+          </div>
+          <span class="px-3 py-1 rounded-full text-xs font-bold bg-sky-100 text-sky-800 border border-sky-200 self-start">IATA Acceptance Checklist</span>
+        </div>
+        <div id="acceptanceCasePills" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2"></div>
+      </div>
+
+      <!-- Orta 2 Sütun: Sol = Depoya Gelen Koli | Sağ = Mini DGD Beyannamesi -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+
+        <!-- SOL SÜTUN: DEPOYA GELEN HAZIR KOLİ (MUAYENE) -->
+        <div class="lg:col-span-6 bg-white rounded-2xl border border-slate-200 shadow-sm p-4 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-2.5">
+            <div>
+              <h3 class="text-sm font-extrabold text-slate-900">1. Depoya Gelen Koli (Fiziksel Muayene)</h3>
+              <p class="text-[11px] text-amber-700 font-semibold">⚠️ Eksik yön oku veya yamuk etiket için 3 yüzeyi de kontrol edin!</p>
+            </div>
+            <div class="flex items-center gap-1 bg-slate-100 p-1 rounded-xl">
+              <button onclick="switchAcceptanceFace('front')" id="accFaceBtn-front" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-white text-slate-900 shadow-sm transition">Ön Yüzey</button>
+              <button onclick="switchAcceptanceFace('left')" id="accFaceBtn-left" class="px-2.5 py-1 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition">Sol Yan</button>
+              <button onclick="switchAcceptanceFace('right')" id="accFaceBtn-right" class="px-2.5 py-1 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition">Sağ Yan</button>
+            </div>
+          </div>
+
+          <div class="flex justify-center">
+            <div id="accBoxStage" class="kraft-box relative w-full max-w-[540px] aspect-[4/3] rounded-xl overflow-hidden select-none">
+              <div class="box-tape-top absolute top-0 left-0 right-0 h-6 pointer-events-none flex items-center justify-center">
+                <div class="w-full border-t border-dashed border-amber-950/25"></div>
+              </div>
+              <div id="accFaceWatermark" class="absolute top-1.5 right-3 text-[10px] font-bold uppercase tracking-widest text-amber-950/55 pointer-events-none">
+                ÖN YÜZEY (MUAYENE)
+              </div>
+
+              <!-- Ön Yüzey Sabit Yazıları -->
+              <div id="accFrontMarkings" class="absolute inset-0 pointer-events-none">
+                <div class="absolute top-8 left-3.5 bg-white/95 text-slate-900 p-2 rounded shadow-sm border border-slate-300 w-[160px] sm:w-[185px] text-[9px] leading-tight">
+                  <div class="font-bold border-b border-slate-200 pb-0.5 mb-0.5 text-slate-700">SHIPPER:</div>
+                  <div class="font-semibold">EGE HAVACILIK KİMYA A.Ş.</div>
+                  <div class="text-slate-500">İzmir, TR</div>
+                  <div class="font-bold border-b border-slate-200 pb-0.5 mt-1 mb-0.5 text-slate-700">CONSIGNEE:</div>
+                  <div class="font-semibold">LUFTHANSA CARGO HUB</div>
+                  <div class="text-slate-500">Frankfurt (FRA), DE</div>
+                </div>
+
+                <div class="absolute bottom-11 left-3.5 bg-amber-100/50 border-2 border-dashed border-amber-950/40 rounded-lg px-2.5 py-1.5 text-slate-950 max-w-[240px]">
+                  <div id="accBoxUN" class="font-mono-code font-extrabold text-sm sm:text-base">UN 1263</div>
+                  <div id="accBoxPSN" class="font-bold text-[11px] uppercase leading-tight">PAINT</div>
+                  <div id="accBoxQty" class="text-[10px] font-semibold text-slate-800 mt-0.5">Net Qty: 5 L | PG II</div>
+                </div>
+
+                <div class="absolute bottom-2.5 left-3.5 bg-amber-950/15 border border-amber-950/35 rounded-md px-2 py-0.5 flex items-center gap-1.5">
+                  <span class="w-4 h-4 rounded-full border-2 border-slate-900 flex items-center justify-center text-[8px] font-extrabold leading-none shrink-0">u<br>n</span>
+                  <span id="accBoxCode" class="font-mono-code text-[10px] sm:text-xs font-bold text-slate-950">4G / Y25 / S / 26 / TR / TSE-042</span>
+                </div>
+              </div>
+
+              <!-- Yan Yüzey Boş Mesajı -->
+              <div id="accEmptySideHint" class="hidden absolute inset-0 flex items-center justify-center pointer-events-none">
+                <div class="px-4 py-2 rounded-xl bg-amber-950/10 border border-dashed border-amber-950/30 text-amber-950/70 text-xs font-bold">
+                  Bu yan yüzeyde hiçbir etiket bulunmuyor.
+                </div>
+              </div>
+
+              <!-- Koli Üzerindeki Hazır Etiketler -->
+              <div id="accLabelsLayer" class="absolute inset-0 pointer-events-none"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- SAĞ SÜTUN: MİNİ SHIPPER'S DECLARATION (DGD) -->
+        <div class="lg:col-span-6">
+          <div class="dgd-border">
+            <div class="bg-white rounded-lg p-4 text-slate-900 space-y-3">
+              <!-- DGD Başlık -->
+              <div class="flex items-start justify-between gap-2 border-b-2 border-slate-900 pb-2">
+                <div>
+                  <div class="text-[10px] font-bold uppercase tracking-widest text-rose-700">IATA DGR — FORM</div>
+                  <h3 class="text-sm sm:text-base font-extrabold tracking-tight uppercase">SHIPPER'S DECLARATION FOR DANGEROUS GOODS</h3>
+                </div>
+                <div class="text-right font-mono-code text-[10px] shrink-0">
+                  <div class="text-slate-500">AWB No:</div>
+                  <div id="dgdAwb" class="font-bold text-slate-900">235-84920114</div>
+                </div>
+              </div>
+
+              <!-- Gönderici / Alıcı + Uçak Kısıtı -->
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-[11px]">
+                <div class="p-2 rounded border border-slate-300 bg-slate-50/70 space-y-1">
+                  <div><span class="font-bold text-slate-500 text-[10px]">SHIPPER:</span> <span class="font-semibold">EGE HAVACILIK KİMYA A.Ş. (İzmir, TR)</span></div>
+                  <div><span class="font-bold text-slate-500 text-[10px]">CONSIGNEE:</span> <span class="font-semibold">LUFTHANSA CARGO HUB (FRA, DE)</span></div>
+                </div>
+
+                <div class="p-2 rounded border border-slate-300">
+                  <div class="text-[9px] font-bold uppercase text-slate-500 mb-1">TRANSPORT DETAILS / AIRCRAFT LIMITATIONS</div>
+                  <div class="grid grid-cols-2 gap-1.5 text-center font-extrabold text-[10px]">
+                    <div id="dgdPaxBox" class="p-1.5 rounded border border-slate-400">PASSENGER AND<br>CARGO AIRCRAFT</div>
+                    <div id="dgdCaoBox" class="p-1.5 rounded border border-slate-400">CARGO AIRCRAFT<br>ONLY</div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Tehlikeli Madde Beyan Tablosu -->
+              <div>
+                <div class="text-[10px] font-extrabold uppercase text-slate-600 mb-1">NATURE AND QUANTITY OF DANGEROUS GOODS</div>
+                <div class="overflow-x-auto border border-slate-300 rounded-lg">
+                  <table class="w-full text-left border-collapse text-[11px]">
+                    <thead>
+                      <tr class="bg-slate-100 border-b border-slate-300 text-[10px] text-slate-600">
+                        <th class="p-1.5 font-bold">UN / ID</th>
+                        <th class="p-1.5 font-bold">Proper Shipping Name</th>
+                        <th class="p-1.5 font-bold">Class (Sub)</th>
+                        <th class="p-1.5 font-bold">PG</th>
+                        <th class="p-1.5 font-bold">Quantity</th>
+                        <th class="p-1.5 font-bold">PI</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr class="font-mono-code font-bold text-slate-900">
+                        <td id="dgdUn" class="p-2 border-r border-slate-200">UN 1263</td>
+                        <td id="dgdPsn" class="p-2 border-r border-slate-200 font-sans">PAINT</td>
+                        <td id="dgdClass" class="p-2 border-r border-slate-200">3</td>
+                        <td id="dgdPg" class="p-2 border-r border-slate-200">II</td>
+                        <td id="dgdQty" class="p-2 border-r border-slate-200">5 L</td>
+                        <td id="dgdPi" class="p-2">353</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+
+              <!-- Ek Elleçleme & İmza -->
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-[11px] pt-1 border-t border-slate-200">
+                <div>
+                  <div class="text-[9px] font-bold uppercase text-slate-500">Additional Handling Information</div>
+                  <div id="dgdHandling" class="font-medium text-slate-700 mt-0.5">24h Emergency: +90 232 000 00 00</div>
+                </div>
+                <div class="p-2 rounded bg-slate-50 border border-slate-200">
+                  <div class="text-[9px] font-bold uppercase text-slate-500">Shipper's Signature &amp; Date</div>
+                  <div id="dgdSignature" class="mt-0.5 font-serif italic text-sm font-bold text-sky-900">A. Yılmaz — 11.12.2026</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ALT PANEL: KABUL / RED KARAR VE GEREKÇE SEÇİMİ -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <h3 class="text-sm sm:text-base font-extrabold text-slate-900">2. Kabul Kontrol Kararı (Acceptance Decision)</h3>
+            <p class="text-xs text-slate-500">Koli ve DGD beyannamesini inceledikten sonra gönderiyi kabul veya reddedin.</p>
+          </div>
+          <div id="accCaseTitleBadge" class="text-xs font-bold text-slate-700 bg-slate-100 px-3 py-1.5 rounded-xl">Vaka 1</div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <button type="button" id="btnDecAccept" onclick="selectAcceptanceDecision('KABUL')" class="p-3.5 rounded-xl border-2 border-slate-200 bg-slate-50 hover:bg-emerald-50 hover:border-emerald-400 font-extrabold text-sm text-slate-800 transition flex items-center justify-center gap-2">
+            <span class="text-lg">✓</span> KABUL ET (Accept Shipment)
+          </button>
+          <button type="button" id="btnDecReject" onclick="selectAcceptanceDecision('RED')" class="p-3.5 rounded-xl border-2 border-slate-200 bg-slate-50 hover:bg-rose-50 hover:border-rose-400 font-extrabold text-sm text-slate-800 transition flex items-center justify-center gap-2">
+            <span class="text-lg">✕</span> REDDET (Reject Shipment)
+          </button>
+        </div>
+
+        <!-- Reddet Seçildiğinde Açılan IATA Gerekçe Listesi -->
+        <div id="accRejectionReasonsBox" class="hidden p-4 rounded-xl bg-rose-50/60 border border-rose-200 space-y-2.5">
+          <div class="text-xs font-extrabold text-rose-900 uppercase tracking-wide">Red Gerekçesini (veya Gerekçelerini) İşaretleyin:</div>
+          <div id="accReasonsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-2"></div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+          <button type="button" onclick="evaluateAcceptanceDecision()" class="px-5 py-2.5 rounded-xl bg-[#0284c7] hover:bg-sky-700 text-white font-extrabold text-sm shadow-sm transition">
+            Kararı Onayla ve Denetle
+          </button>
+          <button type="button" id="btnNextAccCase" onclick="nextAcceptanceCase()" class="hidden px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs sm:text-sm transition">
+            Sonraki Vaka →
+          </button>
+        </div>
+
+        <!-- Otomatik Çapraz Kontrol Sonuç Kutusu -->
+        <div id="accResultBox" class="hidden p-4 rounded-xl border text-xs sm:text-sm space-y-2"></div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- SEKME 4: İNTERAKTİF IATA TABLO 9.3.A AYRIŞTIRMA MATRİSİ  -->
     <!-- ========================================================= -->
     <section id="view-matrix" class="hidden space-y-4">
       <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-6">
@@ -513,7 +740,7 @@
     </section>
 
     <!-- ========================================================= -->
-    <!-- SEKME 4: VERİ YÖNETİMİ (JSON BESLEME & DIŞA AKTARMA)     -->
+    <!-- SEKME 5: VERİ YÖNETİMİ (JSON BESLEME & DIŞA AKTARMA)     -->
     <!-- ========================================================= -->
     <section id="view-data" class="hidden space-y-5">
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
@@ -1069,7 +1296,6 @@
           </g>
           <line x1="2" y1="50" x2="98" y2="50" stroke="#111827" stroke-width="1.2"/>
           <polygon points="50,7 93,50 50,93 7,50" fill="none" stroke="#111827" stroke-width="1.4"/>
-          <!-- Pil & Alev İkonu -->
           <rect x="31" y="57" width="12" height="14" rx="1.5" fill="none" stroke="#111827" stroke-width="1.8"/>
           <rect x="35" y="54.5" width="4" height="2.5" fill="#111827"/>
           <rect x="45" y="59" width="11" height="12" rx="1.5" fill="#111827"/>
@@ -1087,7 +1313,6 @@
           <text x="55" y="18" text-anchor="middle" font-family="Inter, Arial" font-weight="900" font-size="9.5" fill="#f97316">DANGER</text>
           <text x="55" y="29" text-anchor="middle" font-family="Inter, Arial" font-weight="800" font-size="6.4" fill="#ffffff">DO NOT LOAD IN</text>
           <text x="55" y="37" text-anchor="middle" font-family="Inter, Arial" font-weight="800" font-size="6.4" fill="#ffffff">PASSENGER AIRCRAFT</text>
-          <!-- Kargo Uçağı Silüeti -->
           <path d="M18 61 l26 -4 l20 -11 l7 1 l-10 10 l23 -2 l8 -5 l4 1 l-5 7 l5 3 l-3 2 l-9 -1 l-22 3 l-20 7 l-6 -1 l10 -7 l-26 2 z" fill="#111827"/>
           <text x="55" y="84" text-anchor="middle" font-family="Inter, Arial" font-weight="900" font-size="9.5" fill="#111827">CARGO AIRCRAFT</text>
           <text x="55" y="93" text-anchor="middle" font-family="Inter, Arial" font-weight="900" font-size="9.5" fill="#111827">ONLY</text>
@@ -1098,9 +1323,7 @@
         svg: `<svg viewBox="0 0 74 104" xmlns="http://www.w3.org/2000/svg" class="w-full h-full drop-shadow-sm">
           <rect x="2" y="2" width="70" height="100" rx="2" fill="#ffffff" stroke="#111827" stroke-width="2"/>
           <rect x="6" y="6" width="62" height="92" fill="none" stroke="#dc2626" stroke-width="2"/>
-          <!-- Sol Ok -->
           <polygon points="24,18 14,35 20,35 20,76 28,76 28,35 34,35" fill="#dc2626"/>
-          <!-- Sağ Ok -->
           <polygon points="50,18 40,35 46,35 46,76 54,76 54,35 60,35" fill="#dc2626"/>
           <rect x="13" y="82" width="48" height="6" fill="#dc2626"/>
         </svg>`
@@ -1194,7 +1417,7 @@
     }
 
     /* =========================================================================
-       4. UYGULAMA DURUMU (STATE)
+       4. UYGULAMA DURUMU (STATE) VE KABUL/RED VAKALARI
        ========================================================================= */
     const STORAGE_KEY_MADDELER = 'dgr_custom_maddeler_v1';
     const STORAGE_KEY_SENARYOLAR = 'dgr_custom_senaryolar_v1';
@@ -1219,55 +1442,194 @@
       isoRotX: -22,
       isoRotY: -32,
       boxGrade: 'Y',
-      boxMaxWeight: 25
+      boxMaxWeight: 25,
+      // Kabul / Red (DGD) Modu Durumu
+      activeAcceptanceIndex: 0,
+      activeAcceptanceFace: 'front',
+      acceptanceDecision: null,
+      acceptanceReasons: new Set(),
+      passedAcceptanceIds: new Set()
     };
 
+    const REJECTION_REASONS = [
+      { id: 'dgd_koli_uyusmazlik', text: 'DGD ile Koli arasında UN / PSN / Miktar uyuşmazlığı (IATA 8.1.6)' },
+      { id: 'eksik_cao', text: 'CAO (Sadece Kargo Uçağı) etiketi koli üzerinde eksik (IATA 7.2.4.2)' },
+      { id: 'eksik_yon_oku', text: 'Sıvı madde için karşılıklı iki yan yüzeyde Yön Oku eksik (IATA 7.2.4.4)' },
+      { id: 'uygunsuz_ambalaj', text: 'Uygunsuz UN Ambalaj Grubu (X/Y/Z) veya kapasite aşımı (IATA 6.0.4.2)' },
+      { id: 'hatali_aci', text: 'Tehlike etiketi 45° baklava açısında değil (0° hatalı yerleşim) (IATA 7.2.6.1)' },
+      { id: 'dgd_imza_eksik', text: 'DGD beyannamesinde gönderici imzası veya zorunlu alan eksik (IATA 8.1.6.15)' }
+    ];
+
+    const ACCEPTANCE_CASES = [
+      {
+        id: 'vaka_1',
+        baslik: 'Standart Boya Sevkiyatı',
+        koli: {
+          un: 'UN 1263', psn: 'PAINT', pg: 'II', miktar: '5 L', siviMi: true,
+          ambalajKodu: '4G / Y25 / S / 26 / TR / TSE-042', kutuHarfi: 'Y', kutuMaxAgirlik: 25,
+          caoEtiketiVar: false, solYonOkuVar: true, sagYonOkuVar: true, etiketAcisiDogruMu: true,
+          etiketler: {
+            front: [{ labelId: 'class3', xPct: 62, yPct: 30, isDiamond: true }],
+            left: [{ labelId: 'orientation', xPct: 42, yPct: 30, isDiamond: true }],
+            right: [{ labelId: 'orientation', xPct: 42, yPct: 30, isDiamond: true }]
+          }
+        },
+        dgd: {
+          awb: '235-84920114', un: 'UN 1263', psn: 'PAINT', sinif: '3', pg: 'II',
+          miktar: '5 L', pi: '353', caoBeyanEdildi: false, imzaliMi: true,
+          handling: '24h Emergency: +90 232 000 00 00'
+        },
+        aciklama: 'Koli üzerindeki UN 1263, Class 3 (45°), Y25 ambalajı ve iki yan yüzeydeki yön okları DGD beyannamesi ile %100 uyumludur. Gönderi KABUL edilmelidir.'
+      },
+      {
+        id: 'vaka_2',
+        baslik: 'Evrak / Koli UN Uyuşmazlığı',
+        koli: {
+          un: 'UN 1263', psn: 'PAINT', pg: 'II', miktar: '5 L', siviMi: true,
+          ambalajKodu: '4G / Y25 / S / 26 / TR / TSE-042', kutuHarfi: 'Y', kutuMaxAgirlik: 25,
+          caoEtiketiVar: false, solYonOkuVar: true, sagYonOkuVar: true, etiketAcisiDogruMu: true,
+          etiketler: {
+            front: [{ labelId: 'class3', xPct: 62, yPct: 30, isDiamond: true }],
+            left: [{ labelId: 'orientation', xPct: 42, yPct: 30, isDiamond: true }],
+            right: [{ labelId: 'orientation', xPct: 42, yPct: 30, isDiamond: true }]
+          }
+        },
+        dgd: {
+          awb: '235-91044218', un: 'UN 1090', psn: 'ACETONE', sinif: '3', pg: 'II',
+          miktar: '5 L', pi: '353', caoBeyanEdildi: false, imzaliMi: true,
+          handling: '24h Emergency: +90 232 000 00 00'
+        },
+        aciklama: 'Kolide UN 1263 PAINT yazarken, DGD beyannamesinde UN 1090 ACETONE beyan edilmiş! Fiziksel paket ile evrak birebir tutmadığı için gönderi REDDEDİLMELİDİR.'
+      },
+      {
+        id: 'vaka_3',
+        baslik: 'Lityum İyon Pil CAO İhlali',
+        koli: {
+          un: 'UN 3480', psn: 'LITHIUM ION BATTERIES', pg: '-', miktar: '12 kg', siviMi: false,
+          ambalajKodu: '4G / Y20 / S / 26 / TR / TSE-108', kutuHarfi: 'Y', kutuMaxAgirlik: 20,
+          caoEtiketiVar: false, solYonOkuVar: false, sagYonOkuVar: false, etiketAcisiDogruMu: true,
+          etiketler: {
+            front: [{ labelId: 'class9a', xPct: 62, yPct: 30, isDiamond: true }],
+            left: [],
+            right: []
+          }
+        },
+        dgd: {
+          awb: '235-77312009', un: 'UN 3480', psn: 'LITHIUM ION BATTERIES', sinif: '9', pg: '-',
+          miktar: '12 kg', pi: '965 IA', caoBeyanEdildi: true, imzaliMi: true,
+          handling: 'Cargo Aircraft Only — State of Charge <= 30%'
+        },
+        aciklama: 'DGD beyannamesinde Cargo Aircraft Only (CAO) işaretlenmiş ancak koli üzerinde turuncu CAO etiketi unutulmuş! Gönderi REDDEDİLMELİDİR.'
+      },
+      {
+        id: 'vaka_4',
+        baslik: 'PG I Ambalaj + 0° Yamuk Etiket',
+        koli: {
+          un: 'UN 1265', psn: 'PENTANES', pg: 'I', miktar: '1 L', siviMi: true,
+          ambalajKodu: '4G / Y15 / S / 26 / TR / TSE-801', kutuHarfi: 'Y', kutuMaxAgirlik: 15,
+          caoEtiketiVar: false, solYonOkuVar: true, sagYonOkuVar: true, etiketAcisiDogruMu: false,
+          etiketler: {
+            front: [{ labelId: 'class3', xPct: 62, yPct: 30, isDiamond: false }],
+            left: [{ labelId: 'orientation', xPct: 42, yPct: 30, isDiamond: true }],
+            right: [{ labelId: 'orientation', xPct: 42, yPct: 30, isDiamond: true }]
+          }
+        },
+        dgd: {
+          awb: '235-66201944', un: 'UN 1265', psn: 'PENTANES', sinif: '3', pg: 'I',
+          miktar: '1 L', pi: '351', caoBeyanEdildi: false, imzaliMi: true,
+          handling: '24h Emergency: +90 232 000 00 00'
+        },
+        aciklama: 'Çift hata var: 1) PG I (yüksek tehlike) madde için X grubu kutu gerekirken Y15 kutusu kullanılmış. 2) Ön yüzeydeki Class 3 etiketi 45° baklava yerine 0° kare yapıştırılmış!'
+      },
+      {
+        id: 'vaka_5',
+        baslik: 'Tek Yanda Unutulmuş Yön Oku',
+        koli: {
+          un: 'UN 1230', psn: 'METHANOL', pg: 'II', miktar: '1 L', siviMi: true,
+          ambalajKodu: '4G / X15 / S / 26 / TR / TSE-214', kutuHarfi: 'X', kutuMaxAgirlik: 15,
+          caoEtiketiVar: false, solYonOkuVar: true, sagYonOkuVar: false, etiketAcisiDogruMu: true,
+          etiketler: {
+            front: [
+              { labelId: 'class3', xPct: 50, yPct: 28, isDiamond: true },
+              { labelId: 'class6.1', xPct: 72, yPct: 28, isDiamond: true }
+            ],
+            left: [{ labelId: 'orientation', xPct: 42, yPct: 30, isDiamond: true }],
+            right: []
+          }
+        },
+        dgd: {
+          awb: '235-51908832', un: 'UN 1230', psn: 'METHANOL', sinif: '3 (6.1)', pg: 'II',
+          miktar: '1 L', pi: '352', caoBeyanEdildi: false, imzaliMi: true,
+          handling: '24h Emergency: +90 232 000 00 00'
+        },
+        aciklama: 'Ön yüzey ve Sol Yan kusursuz görünse de, Sağ Yan yüzeyde Yön Oku unutulmuş! Sıvı maddelerde karşılıklı İKİ yan yüzeyde yön oku şarttır.'
+      },
+      {
+        id: 'vaka_6',
+        baslik: 'Kuru Buz Gönderisi (Ters Köşe)',
+        koli: {
+          un: 'UN 1845', psn: 'DRY ICE (Carbon dioxide, solid)', pg: '-', miktar: '10 kg', siviMi: false,
+          ambalajKodu: '4G / Y25 / S / 26 / TR / TSE-411', kutuHarfi: 'Y', kutuMaxAgirlik: 25,
+          caoEtiketiVar: false, solYonOkuVar: false, sagYonOkuVar: false, etiketAcisiDogruMu: true,
+          etiketler: {
+            front: [{ labelId: 'class9', xPct: 62, yPct: 30, isDiamond: true }],
+            left: [],
+            right: []
+          }
+        },
+        dgd: {
+          awb: '235-40881265', un: 'UN 1845', psn: 'DRY ICE (Carbon dioxide, solid)', sinif: '9', pg: '-',
+          miktar: '10 kg', pi: '954', caoBeyanEdildi: false, imzaliMi: true,
+          handling: 'Ventilated package — Dry Ice Net Weight marked on box'
+        },
+        aciklama: 'Ters köşe vaka! Kuru Buz katı haldedir (süblimleşir), bu yüzden yan yüzeylerde yön oku OLMAMASI tamamen doğrudur. Class 9 (45°), net ağırlık ve DGD eksiksizdir → KABUL.'
+      }
+    ];
+
     /* =========================================================================
-       5. BAŞLANGIÇ: JSON FETCH + FALLBACK + LOCALSTORAGE BİRLEŞTİRME
+       5. YARDIMCI FONKSİYONLAR (UTILS & TOAST)
        ========================================================================= */
-    async function initApp() {
-      loadCustomFromStorage();
-      let fetchedFromJSON = false;
-
-      try {
-        const [resM, resS] = await Promise.all([
-          fetch('./data/maddeler.json', { cache: 'no-store' }),
-          fetch('./data/senaryolar.json', { cache: 'no-store' })
-        ]);
-        if (!resM.ok || !resS.ok) throw new Error('JSON dosyaları sunucuda bulunamadı');
-        const dataM = await resM.json();
-        const dataS = await resS.json();
-        if (!Array.isArray(dataM) || !Array.isArray(dataS)) throw new Error('Geçersiz JSON formatı');
-
-        state.baseMaddeler = dataM;
-        state.baseSenaryolar = dataS;
-        fetchedFromJSON = true;
-      } catch (err) {
-        state.baseMaddeler = JSON.parse(JSON.stringify(FALLBACK_MADDELER));
-        state.baseSenaryolar = JSON.parse(JSON.stringify(FALLBACK_SENARYOLAR));
-      }
-
-      rebuildMergedData();
-      updateDataSourcePill(fetchedFromJSON);
-      renderPalette();
-      renderFormLabelChips();
-      renderSegregationMatrix();
-      refreshAllDataViews();
-
-      if (state.maddeler.length > 0) {
-        applySubstanceById(state.maddeler[0].id);
-      }
-      setBoxGrade('Y');
-      setBoxMaxWeight(25);
-      updateFaceCounts();
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
     }
 
+    function clamp(val, min, max) {
+      return Math.max(min, Math.min(max, val));
+    }
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toastContainer');
+      if (!container) return;
+      const colors = {
+        success: 'bg-emerald-900 text-emerald-50 border-emerald-500',
+        error: 'bg-rose-900 text-rose-50 border-rose-500',
+        info: 'bg-slate-900 text-slate-50 border-sky-500'
+      };
+      const el = document.createElement('div');
+      el.className = `pointer-events-auto px-4 py-2.5 rounded-xl border-l-4 shadow-xl text-xs font-semibold transition-all duration-300 ${colors[type] || colors.info}`;
+      el.textContent = message;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transform = 'translateY(8px)';
+        setTimeout(() => el.remove(), 300);
+      }, 3200);
+    }
+
+    /* =========================================================================
+       6. VERİ YÜKLEME (FETCH ./data/*.json + FALLBACK + LOCALSTORAGE)
+       ========================================================================= */
     function loadCustomFromStorage() {
       try {
-        const rawM = localStorage.getItem(STORAGE_KEY_MADDELER);
-        const rawS = localStorage.getItem(STORAGE_KEY_SENARYOLAR);
-        state.customMaddeler = rawM ? JSON.parse(rawM) : [];
-        state.customSenaryolar = rawS ? JSON.parse(rawS) : [];
+        const m = JSON.parse(localStorage.getItem(STORAGE_KEY_MADDELER) || '[]');
+        const s = JSON.parse(localStorage.getItem(STORAGE_KEY_SENARYOLAR) || '[]');
+        state.customMaddeler = Array.isArray(m) ? m : [];
+        state.customSenaryolar = Array.isArray(s) ? s : [];
       } catch (e) {
         state.customMaddeler = [];
         state.customSenaryolar = [];
@@ -1279,179 +1641,202 @@
         localStorage.setItem(STORAGE_KEY_MADDELER, JSON.stringify(state.customMaddeler));
         localStorage.setItem(STORAGE_KEY_SENARYOLAR, JSON.stringify(state.customSenaryolar));
       } catch (e) {
-        showToast('Tarayıcı yerel depolamasına yazılamadı.', 'error');
+        console.warn('localStorage yazılamadı:', e);
       }
     }
 
     function rebuildMergedData() {
-      const mMap = new Map();
-      state.baseMaddeler.forEach(item => mMap.set(item.id, item));
-      state.customMaddeler.forEach(item => mMap.set(item.id, item));
-      state.maddeler = Array.from(mMap.values());
+      const maddeMap = new Map();
+      state.baseMaddeler.forEach(m => maddeMap.set(m.id, m));
+      state.customMaddeler.forEach(m => maddeMap.set(m.id, m));
+      state.maddeler = Array.from(maddeMap.values());
 
-      const sMap = new Map();
-      state.baseSenaryolar.forEach(item => sMap.set(item.id, item));
-      state.customSenaryolar.forEach(item => sMap.set(item.id, item));
-      state.senaryolar = Array.from(sMap.values());
+      const senaryoMap = new Map();
+      state.baseSenaryolar.forEach(s => senaryoMap.set(s.id, s));
+      state.customSenaryolar.forEach(s => senaryoMap.set(s.id, s));
+      state.senaryolar = Array.from(senaryoMap.values());
     }
 
-    function updateDataSourcePill(isLiveJSON) {
+    function updateDataSourcePill(sourceMode) {
       const pill = document.getElementById('dataSourcePill');
       if (!pill) return;
       const countText = `${state.maddeler.length} Madde · ${state.senaryolar.length} Senaryo`;
-      if (isLiveJSON) {
+      if (sourceMode === 'json') {
         pill.className = 'px-3 py-1.5 rounded-full text-xs font-bold border flex items-center gap-2 bg-emerald-500/15 border-emerald-500/40 text-emerald-300';
         pill.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-400"></span><span>JSON Bağlı (${countText})</span>`;
       } else {
-        pill.className = 'px-3 py-1.5 rounded-full text-xs font-bold border flex items-center gap-2 bg-amber-500/15 border-amber-500/40 text-amber-300';
-        pill.innerHTML = `<span class="w-2 h-2 rounded-full bg-amber-400"></span><span>Yerleşik Yedek (${countText})</span>`;
+        pill.className = 'px-3 py-1.5 rounded-full text-xs font-bold border flex items-center gap-2 bg-sky-500/15 border-sky-500/40 text-sky-300';
+        pill.innerHTML = `<span class="w-2 h-2 rounded-full bg-sky-400"></span><span>Yerleşik Havuz (${countText})</span>`;
       }
     }
 
-    function refreshAllDataViews() {
-      // Sevkiyat Select
-      const cargoSelect = document.getElementById('presetCargoSelect');
-      const prevVal = cargoSelect.value;
-      cargoSelect.innerHTML = state.maddeler.map(m =>
-        `<option value="${escapeHtml(m.id)}">${escapeHtml(m.un)} — ${escapeHtml(m.psn)} (Sınıf ${escapeHtml(m.sinif)}, PG ${escapeHtml(m.pg)})</option>`
-      ).join('');
-      if (prevVal && state.maddeler.some(m => m.id === prevVal)) {
-        cargoSelect.value = prevVal;
+    async function initApp() {
+      loadCustomFromStorage();
+      let sourceMode = 'fallback';
+
+      try {
+        const [resM, resS] = await Promise.all([
+          fetch('./data/maddeler.json', { cache: 'no-store' }),
+          fetch('./data/senaryolar.json', { cache: 'no-store' })
+        ]);
+        if (resM.ok && resS.ok) {
+          const jsonM = await resM.json();
+          const jsonS = await resS.json();
+          if (Array.isArray(jsonM) && jsonM.length && Array.isArray(jsonS) && jsonS.length) {
+            state.baseMaddeler = jsonM;
+            state.baseSenaryolar = jsonS;
+            sourceMode = 'json';
+          }
+        }
+      } catch (err) {
+        // Yerel önizleme veya offline durumda fallback verisi devreye girer
       }
 
-      // Senaryo formundaki bağlı madde select
-      const scSelect = document.getElementById('scMaddeId');
-      if (scSelect) {
-        scSelect.innerHTML = state.maddeler.map(m =>
+      if (sourceMode !== 'json') {
+        state.baseMaddeler = [...FALLBACK_MADDELER];
+        state.baseSenaryolar = [...FALLBACK_SENARYOLAR];
+      }
+
+      rebuildMergedData();
+      updateDataSourcePill(sourceMode);
+
+      renderPalette();
+      renderSegregationMatrix();
+      renderFormLabelChips();
+      refreshAllDataViews();
+
+      if (state.maddeler.length > 0) {
+        applySubstanceById(state.maddeler[0].id);
+      }
+
+      updateFaceCounts();
+      loadAcceptanceCase(0);
+    }
+
+    function refreshAllDataViews() {
+      // Sevkiyat seçici dropdown
+      const sel = document.getElementById('presetCargoSelect');
+      if (sel) {
+        const prevVal = sel.value;
+        sel.innerHTML = state.maddeler.map(m =>
+          `<option value="${escapeHtml(m.id)}">${escapeHtml(m.un)} — ${escapeHtml(m.psn)} (Sınıf ${escapeHtml(m.sinif)}, ${escapeHtml(m.hal)})</option>`
+        ).join('');
+        if (prevVal && state.maddeler.some(m => m.id === prevVal)) {
+          sel.value = prevVal;
+        }
+      }
+
+      // Senaryo ekleme formundaki madde listesi
+      const scSel = document.getElementById('scMaddeId');
+      if (scSel) {
+        scSel.innerHTML = state.maddeler.map(m =>
           `<option value="${escapeHtml(m.id)}">${escapeHtml(m.un)} — ${escapeHtml(m.psn)}</option>`
         ).join('');
       }
 
-      // Sınav sekmesi etiketi ve skor
-      const totalSc = state.senaryolar.length;
-      document.getElementById('examTabLabel').textContent = `Kabul Sınavı (${totalSc} Senaryo)`;
-      document.getElementById('examScoreBadge').textContent = `${state.passedScenarioIds.size}/${totalSc}`;
+      // Sınav etiketi ve skor rozeti
+      const examTabLbl = document.getElementById('examTabLabel');
+      const examBadge = document.getElementById('examScoreBadge');
+      if (examTabLbl) examTabLbl.textContent = `Kabul Sınavı (${state.senaryolar.length} Senaryo)`;
+      if (examBadge) examBadge.textContent = `${state.passedScenarioIds.size}/${state.senaryolar.length}`;
 
       renderScenarioCards();
-      renderLocalCustomList();
       renderJSONOutputs();
+      renderLocalCustomList();
     }
 
     /* =========================================================================
-       6. SEKME YÖNETİMİ VE UN AMBALAJ KODU SEÇİCİLERİ
+       7. SEVKİYAT & UN AMBALAJ KUTUSU YÖNETİMİ
        ========================================================================= */
-    function switchTab(tab) {
-      state.activeTab = tab;
-
-      document.querySelectorAll('.tab-btn').forEach(btn => {
-        btn.className = 'tab-btn flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-300 hover:text-white hover:bg-slate-700/60';
-      });
-      const activeBtn = document.getElementById(`tabBtn-${tab}`);
-      if (activeBtn) {
-        activeBtn.className = 'tab-btn flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-[#0284c7] text-white shadow';
-      }
-
-      const viewSim = document.getElementById('view-simulator');
-      const viewMatrix = document.getElementById('view-matrix');
-      const viewData = document.getElementById('view-data');
-      const examBanner = document.getElementById('examBanner');
-      const sandboxRow = document.getElementById('sandboxSubstanceRow');
-
-      viewSim.classList.add('hidden');
-      viewMatrix.classList.add('hidden');
-      viewData.classList.add('hidden');
-
-      if (tab === 'sandbox') {
-        viewSim.classList.remove('hidden');
-        examBanner.classList.add('hidden');
-        sandboxRow.classList.remove('hidden');
-        if (state.currentSubstance) {
-          document.getElementById('presetCargoSelect').value = state.currentSubstance.id;
-        }
-      } else if (tab === 'exam') {
-        viewSim.classList.remove('hidden');
-        examBanner.classList.remove('hidden');
-        sandboxRow.classList.add('hidden');
-        loadExamScenario(state.currentScenarioIndex);
-      } else if (tab === 'matrix') {
-        viewMatrix.classList.remove('hidden');
-      } else if (tab === 'data') {
-        viewData.classList.remove('hidden');
-        renderJSONOutputs();
-        renderLocalCustomList();
-      }
-    }
-
-    function getDynamicPackagingCode(substance) {
-      const base = (substance && substance.ambalajKodu) ? substance.ambalajKodu : '4G / Y25 / S / 26 / TR / TSE-042';
-      const parts = base.split('/').map(s => s.trim());
-      if (parts.length >= 2) {
-        parts[1] = `${state.boxGrade}${state.boxMaxWeight}`;
-        return parts.join(' / ');
+    function getEffectivePackagingCode() {
+      const raw = state.currentSubstance?.ambalajKodu || '4G / Y25 / S / 26 / TR / TSE-042';
+      if (/[XYZ]\d+/.test(raw)) {
+        return raw.replace(/[XYZ]\d+/, `${state.boxGrade}${state.boxMaxWeight}`);
       }
       return `4G / ${state.boxGrade}${state.boxMaxWeight} / S / 26 / TR / TSE-042`;
     }
 
-    function setBoxGrade(grade) {
-      state.boxGrade = grade;
+    function updateUNPackagingUI() {
+      const codeEl = document.getElementById('boxPackagingCode');
+      if (codeEl) codeEl.textContent = getEffectivePackagingCode();
+
       ['X', 'Y', 'Z'].forEach(g => {
         const btn = document.getElementById(`gradeBtn-${g}`);
         if (!btn) return;
-        btn.className = g === grade
+        btn.className = g === state.boxGrade
           ? 'grade-btn px-2.5 py-1.5 rounded-lg text-xs font-bold border border-sky-600 bg-[#0284c7] text-white shadow-sm transition'
           : 'grade-btn px-2.5 py-1.5 rounded-lg text-xs font-bold border border-slate-300 bg-white text-slate-700 hover:bg-slate-100 transition';
       });
-      if (state.currentSubstance) {
-        document.getElementById('boxPackagingCode').textContent = getDynamicPackagingCode(state.currentSubstance);
-        runComplianceCheck();
-      }
-    }
 
-    function setBoxMaxWeight(weight) {
-      state.boxMaxWeight = weight;
-      [15, 25, 40].forEach(w => {
-        const btn = document.getElementById(`capBtn-${w}`);
+      [15, 25, 40].forEach(cap => {
+        const btn = document.getElementById(`capBtn-${cap}`);
         if (!btn) return;
-        btn.className = w === weight
+        btn.className = cap === state.boxMaxWeight
           ? 'cap-btn px-2.5 py-1.5 rounded-lg text-xs font-bold border border-sky-600 bg-[#0284c7] text-white shadow-sm transition'
           : 'cap-btn px-2.5 py-1.5 rounded-lg text-xs font-bold border border-slate-300 bg-white text-slate-700 hover:bg-slate-100 transition';
       });
-      if (state.currentSubstance) {
-        document.getElementById('boxPackagingCode').textContent = getDynamicPackagingCode(state.currentSubstance);
-        runComplianceCheck();
-      }
+    }
+
+    function setBoxGrade(grade) {
+      state.boxGrade = grade;
+      updateUNPackagingUI();
+      render3DPreview();
+      runComplianceCheck();
+    }
+
+    function setBoxMaxWeight(weight) {
+      state.boxMaxWeight = Number(weight);
+      updateUNPackagingUI();
+      render3DPreview();
+      runComplianceCheck();
     }
 
     function applySubstanceById(id) {
-      const m = state.maddeler.find(x => x.id === id) || state.maddeler[0];
-      if (!m) return;
-      state.currentSubstance = m;
+      const found = state.maddeler.find(m => m.id === id) || state.maddeler[0];
+      if (!found) return;
+      state.currentSubstance = found;
 
-      document.getElementById('boxUNText').textContent = m.un;
-      document.getElementById('boxPSNText').textContent = m.psn;
-      document.getElementById('boxQtyText').textContent = `Net Qty: ${m.miktar} | PG ${m.pg}`;
-      document.getElementById('boxPackagingCode').textContent = getDynamicPackagingCode(m);
+      const sel = document.getElementById('presetCargoSelect');
+      if (sel && sel.value !== found.id) sel.value = found.id;
 
-      document.getElementById('metaClass').textContent = m.ikincilSinif ? `${m.sinif} (İkincil: ${m.ikincilSinif})` : m.sinif;
-      document.getElementById('metaPg').textContent = m.pg || '-';
-      document.getElementById('metaState').textContent = m.hal;
-      document.getElementById('metaQty').textContent = m.miktar;
-      document.getElementById('metaAircraft').textContent = m.ucakKisiti;
-      document.getElementById('operationalNoteText').textContent = m.not || 'Operasyonel not girilmemiş.';
+      // Üst meta etiketleri
+      document.getElementById('metaClass').textContent = found.ikincilSinif ? `${found.sinif} (${found.ikincilSinif})` : found.sinif;
+      document.getElementById('metaPg').textContent = found.pg || '-';
+      document.getElementById('metaState').textContent = found.hal || '-';
+      document.getElementById('metaQty').textContent = found.miktar || '-';
+      document.getElementById('metaAircraft').textContent = found.ucakKisiti || '-';
 
+      // Koli ön yüzey işaretlemeleri
+      document.getElementById('boxUNText').textContent = found.un;
+      document.getElementById('boxPSNText').textContent = found.psn;
+      document.getElementById('boxQtyText').textContent = `Net Qty: ${found.miktar} | PG ${found.pg}`;
+      document.getElementById('operationalNoteText').textContent = found.not || 'IATA DGR Bölüm 7 kurallarına göre etiketleyin.';
+
+      // Maddenin ambalaj kodundan başlangıç harf ve kapasitesini ayarla
+      const codeMatch = String(found.ambalajKodu || '').match(/([XYZ])(\d+)/);
+      if (codeMatch) {
+        state.boxGrade = codeMatch[1];
+        const num = parseInt(codeMatch[2], 10);
+        state.boxMaxWeight = num <= 15 ? 15 : (num <= 25 ? 25 : 40);
+      } else {
+        state.boxGrade = 'Y';
+        state.boxMaxWeight = 25;
+      }
+
+      updateUNPackagingUI();
+      render3DPreview();
       runComplianceCheck();
-      if (state.activeFace === '3d') render3DFaces();
     }
 
     /* =========================================================================
-       7. ETİKET PALETİ, YÜZEY GEÇİŞİ VE SÜRÜKLE-BIRAK ETKİLEŞİMİ
+       8. ETİKET PALETİ, YERLEŞTİRME, SÜRÜKLEME & 2D/3D SAHNE
        ========================================================================= */
-    function filterPalette(filter) {
-      state.paletteFilter = filter;
-      ['all', 'hazard', 'handling'].forEach(f => {
-        const btn = document.getElementById(`palFilter-${f}`);
+    function filterPalette(cat) {
+      state.paletteFilter = cat;
+      ['all', 'hazard', 'handling'].forEach(c => {
+        const btn = document.getElementById(`palFilter-${c}`);
         if (!btn) return;
-        btn.className = f === filter
+        btn.className = c === cat
           ? 'pal-filter flex-1 py-1.5 text-xs font-semibold rounded-lg bg-[#0f172a] text-white'
           : 'pal-filter flex-1 py-1.5 text-xs font-semibold rounded-lg bg-slate-200 text-slate-700 hover:bg-slate-300';
       });
@@ -1460,73 +1845,85 @@
 
     function renderPalette() {
       const grid = document.getElementById('labelPaletteGrid');
+      if (!grid) return;
       const items = LABELS_CATALOG.filter(l => state.paletteFilter === 'all' || l.category === state.paletteFilter);
-
-      grid.innerHTML = items.map(label => `
+      grid.innerHTML = items.map(l => `
         <div draggable="true"
-             ondragstart="handlePaletteDragStart(event, '${label.id}')"
-             onclick="addLabelToCurrentFace('${label.id}')"
-             class="group cursor-pointer bg-slate-50 hover:bg-sky-50 border border-slate-200 hover:border-sky-400 rounded-xl p-2 flex flex-col items-center text-center transition shadow-xs">
-          <div class="w-12 h-12 sm:w-14 sm:h-14 flex items-center justify-center group-hover:scale-105 transition-transform">
-            ${label.svg}
-          </div>
-          <div class="mt-1.5 text-[11px] font-bold text-slate-900 leading-tight">${label.name}</div>
-          <div class="text-[10px] text-slate-500 leading-tight truncate w-full">${label.subtitle}</div>
+             ondragstart="handleDragStartPalette(event, '${l.id}')"
+             onclick="addLabelToFace('${l.id}')"
+             class="group cursor-pointer p-2.5 rounded-xl border border-slate-200 bg-slate-50/70 hover:bg-sky-50 hover:border-sky-300 transition flex flex-col items-center text-center select-none">
+          <div class="w-12 h-12 flex items-center justify-center group-hover:scale-105 transition">${l.svg}</div>
+          <div class="text-[11px] font-extrabold text-slate-800 mt-1.5 leading-tight">${escapeHtml(l.name)}</div>
+          <div class="text-[10px] text-slate-500 leading-tight line-clamp-1">${escapeHtml(l.subtitle)}</div>
         </div>
       `).join('');
     }
 
-    function handlePaletteDragStart(e, labelId) {
+    function handleDragStartPalette(e, labelId) {
       e.dataTransfer.setData('text/plain', labelId);
+      e.dataTransfer.effectAllowed = 'copy';
     }
 
     function handleDropOnStage(e) {
       e.preventDefault();
-      if (state.activeFace === '3d') return;
       const labelId = e.dataTransfer.getData('text/plain');
       if (!labelId) return;
-
       const stage = document.getElementById('boxStage');
       const rect = stage.getBoundingClientRect();
-      const xPct = ((e.clientX - rect.left) / rect.width) * 100;
-      const yPct = ((e.clientY - rect.top) / rect.height) * 100;
-
-      addLabelToCurrentFace(labelId, xPct, yPct);
+      const meta = LABELS_CATALOG.find(l => l.id === labelId);
+      const wPct = meta ? (meta.width / rect.width) * 100 : 15;
+      const hPct = meta ? (meta.height / rect.height) * 100 : 20;
+      const xPct = clamp(((e.clientX - rect.left) / rect.width) * 100 - wPct / 2, 2, 84);
+      const yPct = clamp(((e.clientY - rect.top) / rect.height) * 100 - hPct / 2, 6, 76);
+      addLabelToFace(labelId, xPct, yPct);
     }
 
-    function addLabelToCurrentFace(labelId, customXPct = null, customYPct = null) {
+    function addLabelToFace(labelId, customXPct = null, customYPct = null) {
       if (state.activeFace === '3d') {
         switchFace('front');
       }
-      const catalogItem = LABELS_CATALOG.find(l => l.id === labelId);
-      if (!catalogItem) return;
+      const meta = LABELS_CATALOG.find(l => l.id === labelId);
+      if (!meta) return;
 
-      const faceItems = state.placed[state.activeFace];
-      const offsetIdx = faceItems.length % 5;
-      const defaultX = state.activeFace === 'front' ? (58 + offsetIdx * 6) : (35 + offsetIdx * 8);
-      const defaultY = 26 + offsetIdx * 8;
+      const faceList = state.placed[state.activeFace];
+      // Varsayılan güvenli konum (Ön yüzde gönderici ve UN yazısını kapatmayacak sağ alan)
+      let xPct = customXPct;
+      let yPct = customYPct;
+      if (xPct === null || yPct === null) {
+        const idx = faceList.length;
+        if (state.activeFace === 'front') {
+          xPct = clamp(48 + (idx % 2) * 22, 38, 78);
+          yPct = clamp(18 + Math.floor(idx / 2) * 28, 12, 68);
+        } else {
+          xPct = clamp(36 + (idx % 2) * 20, 15, 72);
+          yPct = clamp(24 + Math.floor(idx / 2) * 24, 15, 65);
+        }
+      }
 
+      const uid = 'lbl_' + Date.now() + '_' + Math.floor(Math.random() * 1000);
       const newItem = {
-        uid: 'lbl_' + Date.now() + '_' + Math.floor(Math.random() * 10000),
-        labelId: catalogItem.id,
-        xPct: customXPct !== null ? clamp(customXPct - 8, 2, 80) : clamp(defaultX, 5, 78),
-        yPct: customYPct !== null ? clamp(customYPct - 10, 8, 74) : clamp(defaultY, 10, 72),
+        uid,
+        labelId,
+        xPct,
+        yPct,
         scale: 1,
-        isDiamond: true, // true = 45° baklava (doğru), false = 0° kare (hatalı)
+        isDiamond: true,
         zIndex: ++state.zCounter
       };
 
-      faceItems.push(newItem);
-      state.selectedPlacedId = newItem.uid;
-      renderPlacedLabels();
+      faceList.push(newItem);
+      state.selectedPlacedId = uid;
       updateFaceCounts();
+      renderPlacedLabels();
+      updateToolbarUI();
+      render3DPreview();
       runComplianceCheck();
     }
 
     function switchFace(face) {
       state.activeFace = face;
       state.selectedPlacedId = null;
-      updateToolbar();
+      updateToolbarUI();
 
       ['front', 'left', 'right', '3d'].forEach(f => {
         const btn = document.getElementById(`faceBtn-${f}`);
@@ -1544,281 +1941,369 @@
 
       const stage2D = document.getElementById('stage2DWrapper');
       const stage3D = document.getElementById('stage3DWrapper');
-      const frontLayer = document.getElementById('frontMarkingsLayer');
+      const frontMarkings = document.getElementById('frontMarkingsLayer');
       const sideHint = document.getElementById('sideFaceHint');
       const watermark = document.getElementById('faceWatermark');
 
       if (face === '3d') {
         stage2D.classList.add('hidden');
         stage3D.classList.remove('hidden');
-        render3DFaces();
-        return;
-      }
-
-      stage3D.classList.add('hidden');
-      stage2D.classList.remove('hidden');
-
-      if (face === 'front') {
-        frontLayer.classList.remove('hidden');
-        sideHint.classList.add('hidden');
-        watermark.textContent = 'ÖN YÜZEY (ANA İŞARETLEME)';
+        render3DPreview();
       } else {
-        frontLayer.classList.add('hidden');
-        sideHint.classList.toggle('hidden', state.placed[face].length > 0);
-        watermark.textContent = face === 'left' ? 'SOL YAN YÜZEY' : 'SAĞ YAN YÜZEY';
+        stage3D.classList.add('hidden');
+        stage2D.classList.remove('hidden');
+        if (face === 'front') {
+          frontMarkings.classList.remove('hidden');
+          sideHint.classList.add('hidden');
+          watermark.textContent = 'ÖN YÜZEY (ANA İŞARETLEME)';
+        } else {
+          frontMarkings.classList.add('hidden');
+          sideHint.classList.toggle('hidden', state.placed[face].length > 0);
+          watermark.textContent = face === 'left' ? 'SOL YAN YÜZEY' : 'SAĞ YAN YÜZEY';
+        }
+        renderPlacedLabels();
+        runComplianceCheck();
       }
+    }
 
-      renderPlacedLabels();
+    function updateFaceCounts() {
+      ['front', 'left', 'right'].forEach(f => {
+        const el = document.getElementById(`count-${f}`);
+        if (el) el.textContent = state.placed[f].length;
+      });
     }
 
     function renderPlacedLabels() {
       const layer = document.getElementById('placedLabelsLayer');
       if (!layer || state.activeFace === '3d') return;
-      const items = state.placed[state.activeFace];
+      const items = state.placed[state.activeFace] || [];
 
       if (state.activeFace !== 'front') {
-        document.getElementById('sideFaceHint').classList.toggle('hidden', items.length > 0);
+        const sideHint = document.getElementById('sideFaceHint');
+        if (sideHint) sideHint.classList.toggle('hidden', items.length > 0);
       }
 
       layer.innerHTML = items.map(item => {
         const meta = LABELS_CATALOG.find(l => l.id === item.labelId);
         if (!meta) return '';
-        const isSelected = item.uid === state.selectedPlacedId;
         const rotDeg = (meta.category === 'hazard' && !item.isDiamond) ? 45 : 0;
-        const wPx = Math.round(meta.width * item.scale);
-        const hPx = Math.round(meta.height * item.scale);
-
+        const isSel = item.uid === state.selectedPlacedId;
         return `
           <div id="placed-${item.uid}"
-               class="placed-label absolute ${isSelected ? 'selected' : ''}"
-               style="left:${item.xPct}%; top:${item.yPct}%; width:${wPx}px; height:${hPx}px; z-index:${item.zIndex}; transform: rotate(${rotDeg}deg);"
-               onpointerdown="startDragPlaced(event, '${item.uid}')"
-               onclick="selectPlacedLabel(event, '${item.uid}')">
+               class="placed-label absolute ${isSel ? 'selected' : ''}"
+               style="left:${item.xPct}%; top:${item.yPct}%; width:${meta.width}px; height:${meta.height}px; z-index:${item.zIndex}; transform: scale(${item.scale}) rotate(${rotDeg}deg); transform-origin: center;"
+               onpointerdown="startLabelDrag(event, '${item.uid}')">
             ${meta.svg}
           </div>
         `;
       }).join('');
-
-      updateToolbar();
     }
 
-    function selectPlacedLabel(e, uid) {
+    function startLabelDrag(e, uid) {
       e.stopPropagation();
+      const faceList = state.placed[state.activeFace];
+      const item = faceList.find(x => x.uid === uid);
+      if (!item) return;
+
+      item.zIndex = ++state.zCounter;
       state.selectedPlacedId = uid;
-      const item = findPlacedItem(uid);
-      if (item) item.zIndex = ++state.zCounter;
       renderPlacedLabels();
-      runComplianceCheck();
+      updateToolbarUI();
+
+      const stage = document.getElementById('boxStage');
+      const rect = stage.getBoundingClientRect();
+      const startX = e.clientX;
+      const startY = e.clientY;
+      const origXPct = item.xPct;
+      const origYPct = item.yPct;
+
+      const onMove = (ev) => {
+        const dxPct = ((ev.clientX - startX) / rect.width) * 100;
+        const dyPct = ((ev.clientY - startY) / rect.height) * 100;
+        item.xPct = clamp(origXPct + dxPct, -2, 86);
+        item.yPct = clamp(origYPct + dyPct, 2, 80);
+        const el = document.getElementById(`placed-${uid}`);
+        if (el) {
+          el.style.left = `${item.xPct}%`;
+          el.style.top = `${item.yPct}%`;
+        }
+      };
+
+      const onUp = () => {
+        window.removeEventListener('pointermove', onMove);
+        window.removeEventListener('pointerup', onUp);
+        render3DPreview();
+        runComplianceCheck();
+      };
+
+      window.addEventListener('pointermove', onMove);
+      window.addEventListener('pointerup', onUp);
     }
 
     function deselectLabel(e) {
       if (e && e.target.closest('.placed-label')) return;
       state.selectedPlacedId = null;
+      updateToolbarUI();
       renderPlacedLabels();
     }
 
-    function findPlacedItem(uid) {
-      if (!uid || state.activeFace === '3d') return null;
-      return state.placed[state.activeFace].find(x => x.uid === uid) || null;
+    function getSelectedPlacedItem() {
+      if (!state.selectedPlacedId || state.activeFace === '3d') return null;
+      return state.placed[state.activeFace].find(x => x.uid === state.selectedPlacedId) || null;
     }
 
-    function updateToolbar() {
+    function updateToolbarUI() {
       const bar = document.getElementById('labelToolbar');
-      const item = findPlacedItem(state.selectedPlacedId);
+      const item = getSelectedPlacedItem();
+      if (!bar) return;
       if (!item) {
         bar.classList.add('hidden');
         return;
       }
       const meta = LABELS_CATALOG.find(l => l.id === item.labelId);
       bar.classList.remove('hidden');
-      document.getElementById('selectedLabelName').textContent = `${meta.name} (${meta.subtitle})`;
+      document.getElementById('selectedLabelName').textContent = meta ? meta.name : item.labelId;
 
-      const angleBtn = document.getElementById('btnToggleAngle');
       const angleBadge = document.getElementById('selectedLabelAngleBadge');
-      if (meta.category === 'hazard') {
-        angleBtn.classList.remove('hidden');
+      const btnAngle = document.getElementById('btnToggleAngle');
+      if (meta && meta.category === 'hazard') {
+        btnAngle.classList.remove('hidden');
         angleBadge.classList.remove('hidden');
-        if (item.isDiamond) {
-          angleBadge.textContent = '45° Baklava (Doğru)';
-          angleBadge.className = 'px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-mono-code text-[11px]';
-        } else {
-          angleBadge.textContent = '0° Kare (Hatalı!)';
-          angleBadge.className = 'px-2 py-0.5 rounded bg-rose-500/25 text-rose-300 font-mono-code text-[11px]';
-        }
+        angleBadge.textContent = item.isDiamond ? '45° Baklava ✓' : '0° Kare (Hatalı!)';
+        angleBadge.className = item.isDiamond
+          ? 'px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-mono-code text-[11px]'
+          : 'px-2 py-0.5 rounded bg-rose-500/30 text-rose-200 font-mono-code text-[11px]';
       } else {
-        angleBtn.classList.add('hidden');
+        btnAngle.classList.add('hidden');
         angleBadge.classList.add('hidden');
       }
     }
 
     function toggleSelectedAngle() {
-      const item = findPlacedItem(state.selectedPlacedId);
+      const item = getSelectedPlacedItem();
       if (!item) return;
       item.isDiamond = !item.isDiamond;
       renderPlacedLabels();
+      updateToolbarUI();
+      render3DPreview();
       runComplianceCheck();
     }
 
     function scaleSelectedLabel(delta) {
-      const item = findPlacedItem(state.selectedPlacedId);
+      const item = getSelectedPlacedItem();
       if (!item) return;
-      item.scale = clamp(Number((item.scale + delta).toFixed(2)), 0.65, 1.55);
+      item.scale = clamp(Number((item.scale + delta).toFixed(2)), 0.6, 1.6);
       renderPlacedLabels();
-      runComplianceCheck();
+      render3DPreview();
     }
 
     function deleteSelectedLabel() {
       if (!state.selectedPlacedId || state.activeFace === '3d') return;
       state.placed[state.activeFace] = state.placed[state.activeFace].filter(x => x.uid !== state.selectedPlacedId);
       state.selectedPlacedId = null;
-      renderPlacedLabels();
       updateFaceCounts();
+      updateToolbarUI();
+      renderPlacedLabels();
+      render3DPreview();
       runComplianceCheck();
     }
 
-    function clearBox(notify = false) {
+    function clearBox(showMsg = false) {
       state.placed = { front: [], left: [], right: [] };
       state.selectedPlacedId = null;
-      renderPlacedLabels();
       updateFaceCounts();
-      runComplianceCheck();
-      if (state.activeFace === '3d') render3DFaces();
-      if (notify) showToast('Tüm yüzeylerdeki etiketler temizlendi.', 'info');
-    }
-
-    function updateFaceCounts() {
-      document.getElementById('count-front').textContent = state.placed.front.length;
-      document.getElementById('count-left').textContent = state.placed.left.length;
-      document.getElementById('count-right').textContent = state.placed.right.length;
-    }
-
-    // --- DOKUNMATİK VE FARE İLE ETİKET SÜRÜKLEME (POINTER EVENTS) ---
-    function startDragPlaced(e, uid) {
-      e.stopPropagation();
-      e.preventDefault();
-      state.selectedPlacedId = uid;
-      const item = findPlacedItem(uid);
-      if (!item) return;
-      item.zIndex = ++state.zCounter;
+      updateToolbarUI();
       renderPlacedLabels();
-
-      const stage = document.getElementById('boxStage');
-      const stageRect = stage.getBoundingClientRect();
-      const startX = e.clientX;
-      const startY = e.clientY;
-      const origXPct = item.xPct;
-      const origYPct = item.yPct;
-
-      function onMove(ev) {
-        const dxPct = ((ev.clientX - startX) / stageRect.width) * 100;
-        const dyPct = ((ev.clientY - startY) / stageRect.height) * 100;
-        item.xPct = clamp(origXPct + dxPct, 1, 86);
-        item.yPct = clamp(origYPct + dyPct, 4, 80);
-        const el = document.getElementById(`placed-${uid}`);
-        if (el) {
-          el.style.left = `${item.xPct}%`;
-          el.style.top = `${item.yPct}%`;
-        }
-      }
-
-      function onUp() {
-        window.removeEventListener('pointermove', onMove);
-        window.removeEventListener('pointerup', onUp);
-        runComplianceCheck();
-      }
-
-      window.addEventListener('pointermove', onMove);
-      window.addEventListener('pointerup', onUp);
+      render3DPreview();
+      runComplianceCheck();
+      if (showMsg) showToast('Koli üzerindeki tüm etiketler temizlendi.', 'info');
     }
 
     /* =========================================================================
-       8. 3D İZOMETRİK ÖNİZLEME VE DÖNDÜRME
+       9. 3D İZOMETRİK ÖNİZLEME, PNG İNDİRME VE UN KODU MODALI
        ========================================================================= */
-    function render3DFaces() {
-      const m = state.currentSubstance;
+    function render3DPreview() {
       const isoFront = document.getElementById('isoFront');
       const isoLeft = document.getElementById('isoLeft');
       const isoRight = document.getElementById('isoRight');
+      if (!isoFront || !isoLeft || !isoRight) return;
 
-      const buildLabelsHTML = (faceKey, scaleFactor) => {
-        return state.placed[faceKey].map(item => {
+      const m = state.currentSubstance;
+      const renderFaceMini = (faceKey, scaleFactor) => {
+        return (state.placed[faceKey] || []).map(item => {
           const meta = LABELS_CATALOG.find(l => l.id === item.labelId);
           if (!meta) return '';
           const rotDeg = (meta.category === 'hazard' && !item.isDiamond) ? 45 : 0;
-          const w = Math.round(meta.width * item.scale * scaleFactor);
-          const h = Math.round(meta.height * item.scale * scaleFactor);
-          return `<div class="absolute" style="left:${item.xPct}%; top:${item.yPct}%; width:${w}px; height:${h}px; transform:rotate(${rotDeg}deg);">${meta.svg}</div>`;
+          const w = meta.width * scaleFactor * item.scale;
+          const h = meta.height * scaleFactor * item.scale;
+          return `<div style="position:absolute; left:${item.xPct}%; top:${item.yPct}%; width:${w}px; height:${h}px; transform:rotate(${rotDeg}deg); pointer-events:none;">${meta.svg}</div>`;
         }).join('');
       };
 
       isoFront.innerHTML = `
         <div class="box-tape-top w-full h-3"></div>
-        <div class="absolute top-4 left-2 bg-white/95 p-1 rounded text-[5px] leading-tight text-slate-900 w-24 border border-slate-300">
-          <strong>SHIPPER:</strong> EGE HAVACILIK<br/><strong>CONSIGNEE:</strong> LUFTHANSA FRA
+        <div style="position:absolute; top:16px; left:8px; background:rgba(255,255,255,0.92); padding:4px; border-radius:3px; width:82px; font-size:5.5px; line-height:1.2; color:#0f172a;">
+          <div style="font-weight:800;">SHIPPER:</div>
+          <div>EGE HAVACILIK</div>
+          <div style="font-weight:800; margin-top:2px;">CONSIGNEE:</div>
+          <div>LUFTHANSA CARGO</div>
         </div>
-        <div class="absolute bottom-5 left-2 border border-dashed border-amber-950/50 bg-amber-100/45 px-1.5 py-0.5 rounded text-[6.5px] font-bold text-slate-950">
-          ${m ? `${escapeHtml(m.un)} ${escapeHtml(m.psn)}` : ''}
+        <div style="position:absolute; bottom:18px; left:8px; background:rgba(254,243,199,0.5); border:1px dashed rgba(69,26,3,0.45); border-radius:4px; padding:3px 5px; font-size:7px; color:#0f172a;">
+          <div class="font-mono-code font-extrabold">${escapeHtml(m ? m.un : 'UN 1263')}</div>
+          <div class="font-bold truncate" style="max-width:105px;">${escapeHtml(m ? m.psn : 'PAINT')}</div>
         </div>
-        <div class="absolute bottom-1 left-2 font-mono-code text-[5.5px] font-bold text-slate-950">
-          u/n ${escapeHtml(getDynamicPackagingCode(m))}
+        <div class="font-mono-code" style="position:absolute; bottom:4px; left:8px; font-size:6px; font-weight:800; color:#0f172a;">
+          (un) ${escapeHtml(getEffectivePackagingCode())}
         </div>
-        ${buildLabelsHTML('front', 0.48)}
+        ${renderFaceMini('front', 0.48)}
       `;
 
-      isoLeft.innerHTML = `<div class="box-tape-top w-full h-3"></div>${buildLabelsHTML('left', 0.46)}`;
-      isoRight.innerHTML = `<div class="box-tape-top w-full h-3"></div>${buildLabelsHTML('right', 0.46)}`;
+      isoLeft.innerHTML = `<div class="box-tape-top w-full h-3"></div>${renderFaceMini('left', 0.46)}`;
+      isoRight.innerHTML = `<div class="box-tape-top w-full h-3"></div>${renderFaceMini('right', 0.46)}`;
     }
 
     function setIsoPreset(rx, ry) {
       state.isoRotX = rx;
       state.isoRotY = ry;
-      document.getElementById('isoCube').style.transform = `rotateX(${rx}deg) rotateY(${ry}deg)`;
+      const cube = document.getElementById('isoCube');
+      if (cube) cube.style.transform = `rotateX(${rx}deg) rotateY(${ry}deg)`;
     }
 
     function startIsoDrag(e) {
-      e.preventDefault();
       const startX = e.clientX;
       const startY = e.clientY;
       const origRX = state.isoRotX;
       const origRY = state.isoRotY;
+      const cube = document.getElementById('isoCube');
 
-      function onMove(ev) {
-        state.isoRotY = origRY + (ev.clientX - startX) * 0.55;
-        state.isoRotX = clamp(origRX - (ev.clientY - startY) * 0.45, -75, 25);
-        document.getElementById('isoCube').style.transform = `rotateX(${state.isoRotX}deg) rotateY(${state.isoRotY}deg)`;
-      }
-      function onUp() {
+      const onMove = (ev) => {
+        state.isoRotY = origRY + (ev.clientX - startX) * 0.45;
+        state.isoRotX = clamp(origRX - (ev.clientY - startY) * 0.45, -75, 15);
+        if (cube) cube.style.transform = `rotateX(${state.isoRotX}deg) rotateY(${state.isoRotY}deg)`;
+      };
+
+      const onUp = () => {
         window.removeEventListener('pointermove', onMove);
         window.removeEventListener('pointerup', onUp);
-      }
+      };
+
       window.addEventListener('pointermove', onMove);
       window.addEventListener('pointerup', onUp);
     }
 
-    /* =========================================================================
-       9. UN AMBALAJ KODU BİLGİ MODALI
-       ========================================================================= */
+    async function downloadBoxPNG() {
+      const face = state.activeFace === '3d' ? 'front' : state.activeFace;
+      const canvas = document.createElement('canvas');
+      canvas.width = 800;
+      canvas.height = 600;
+      const ctx = canvas.getContext('2d');
+
+      // Kraft koli arka planı
+      const grad = ctx.createLinearGradient(0, 0, 800, 600);
+      grad.addColorStop(0, '#d4b084');
+      grad.addColorStop(0.5, '#c8a477');
+      grad.addColorStop(1, '#b68c5c');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, 800, 600);
+
+      // Koli bandı
+      ctx.fillStyle = 'rgba(168, 126, 76, 0.55)';
+      ctx.fillRect(0, 0, 800, 36);
+
+      // Ön yüz sabit yazıları
+      if (face === 'front' && state.currentSubstance) {
+        const m = state.currentSubstance;
+        ctx.fillStyle = 'rgba(255,255,255,0.95)';
+        ctx.fillRect(24, 54, 240, 120);
+        ctx.strokeStyle = '#cbd5e1';
+        ctx.strokeRect(24, 54, 240, 120);
+        ctx.fillStyle = '#0f172a';
+        ctx.font = 'bold 12px Inter, sans-serif';
+        ctx.fillText('SHIPPER: EGE HAVACILIK KİMYA A.Ş.', 34, 80);
+        ctx.font = '11px Inter, sans-serif';
+        ctx.fillText('İzmir Adnan Menderes Kargo, TR', 34, 98);
+        ctx.font = 'bold 12px Inter, sans-serif';
+        ctx.fillText('CONSIGNEE: LUFTHANSA CARGO HUB', 34, 130);
+        ctx.font = '11px Inter, sans-serif';
+        ctx.fillText('Frankfurt Airport (FRA), DE', 34, 148);
+
+        ctx.fillStyle = 'rgba(254, 243, 199, 0.55)';
+        ctx.fillRect(24, 445, 290, 92);
+        ctx.fillStyle = '#0f172a';
+        ctx.font = 'bold 22px monospace';
+        ctx.fillText(m.un, 36, 476);
+        ctx.font = 'bold 15px Inter, sans-serif';
+        ctx.fillText(m.psn, 36, 500);
+        ctx.font = '13px Inter, sans-serif';
+        ctx.fillText(`Net Qty: ${m.miktar} | PG ${m.pg}`, 36, 522);
+
+        ctx.font = 'bold 14px monospace';
+        ctx.fillText(`(un) ${getEffectivePackagingCode()}`, 24, 574);
+      }
+
+      // SVG etiketleri canvas üzerine çiz
+      const items = state.placed[face] || [];
+      for (const item of items) {
+        const meta = LABELS_CATALOG.find(l => l.id === item.labelId);
+        if (!meta) continue;
+        await new Promise((resolve) => {
+          const img = new Image();
+          const svgBlob = new Blob([meta.svg], { type: 'image/svg+xml;charset=utf-8' });
+          const url = URL.createObjectURL(svgBlob);
+          img.onload = () => {
+            const x = (item.xPct / 100) * 800;
+            const y = (item.yPct / 100) * 600;
+            const w = meta.width * 1.33 * item.scale;
+            const h = meta.height * 1.33 * item.scale;
+            const rot = (meta.category === 'hazard' && !item.isDiamond) ? Math.PI / 4 : 0;
+            ctx.save();
+            ctx.translate(x + w / 2, y + h / 2);
+            ctx.rotate(rot);
+            ctx.drawImage(img, -w / 2, -h / 2, w, h);
+            ctx.restore();
+            URL.revokeObjectURL(url);
+            resolve();
+          };
+          img.onerror = () => {
+            URL.revokeObjectURL(url);
+            resolve();
+          };
+          img.src = url;
+        });
+      }
+
+      const link = document.createElement('a');
+      link.download = `DGR_Koli_${state.currentSubstance ? state.currentSubstance.un.replace(/\s+/g, '') : 'Sim'}_${face}.png`;
+      link.href = canvas.toDataURL('image/png');
+      link.click();
+      showToast('Koli görseli PNG olarak indirildi.', 'success');
+    }
+
     function openUNCodeModal(e) {
       if (e) e.stopPropagation();
-      const code = getDynamicPackagingCode(state.currentSubstance);
-      document.getElementById('unCodeModalCode').textContent = `u/n  ${code}`;
+      const code = getEffectivePackagingCode();
       const parts = code.split('/').map(s => s.trim());
-
       const boxType = parts[0] || '4G';
       const gradeAndWeight = parts[1] || `${state.boxGrade}${state.boxMaxWeight}`;
-      const gradeChar = gradeAndWeight.charAt(0) || state.boxGrade;
-      const weightNum = gradeAndWeight.slice(1) || state.boxMaxWeight;
-      const gradeDesc = gradeChar === 'X' ? 'PG I, II ve III için onaylı' : (gradeChar === 'Y' ? 'PG II ve III için onaylı' : 'Yalnızca PG III için onaylı');
+      const solidFlag = parts[2] || 'S';
+      const year = parts[3] || '26';
+      const country = parts[4] || 'TR';
+      const lab = parts[5] || 'TSE-042';
+
+      const gradeDesc = state.boxGrade === 'X'
+        ? 'X: PG I, II ve III için uygun (En yüksek dayanım)'
+        : (state.boxGrade === 'Y' ? 'Y: PG II ve III için uygun (Orta dayanım)' : 'Z: Sadece PG III için uygun (Düşük dayanım)');
 
       const cards = [
-        { k: boxType, t: 'Ambalaj Tipi', d: boxType === '4D' ? 'Kontrplak Kutu (4D)' : 'Oluklu Mukavva Kutu (4G)' },
-        { k: gradeChar, t: 'Ambalaj Grubu', d: gradeDesc },
-        { k: `${weightNum} kg`, t: 'Maksimum Brüt Ağırlık', d: `Koli en fazla ${weightNum} kg yük için test edilmiştir.` },
-        { k: parts[2] || 'S', t: 'İçerik Tipi', d: 'Katı maddeler veya iç ambalajlı kombinasyon paketler (S).' },
-        { k: parts[3] || '26', t: 'Üretim Yılı', d: `20${parts[3] || '26'} yılında üretilmiştir.` },
-        { k: `${parts[4] || 'TR'} / ${parts[5] || 'TSE'}`, t: 'Yetkili Ülke & Kuruluş', d: 'Onay veren ülke (Türkiye) ve test laboratuvarı kodu.' }
+        { k: boxType, t: 'Ambalaj Tipi ve Malzeme', d: boxType === '4D' ? '4 = Kutu, D = Kontrplak (Plywood)' : '4 = Kutu, G = Oluklu Mukavva (Fibreboard)' },
+        { k: gradeAndWeight, t: 'Ambalaj Grubu & Maks. Brüt', d: `${gradeDesc}. Maksimum brüt ağırlık: ${state.boxMaxWeight} kg.` },
+        { k: solidFlag, t: 'İçerik Türü', d: 'S = Katı maddeler veya iç ambalajlı sıvı/katı kombinasyon ambalajları.' },
+        { k: year, t: 'Üretim Yılı', d: `Ambalajın üretildiği yılın son iki hanesi (20${year}).` },
+        { k: country, t: 'Yetkilendiren Devlet', d: `${country} = Türkiye (Test ve sertifikasyon otoritesi).` },
+        { k: lab, t: 'Üretici / Onay Kodu', d: 'TSE tarafından yetkilendirilmiş ambalaj üretici/test numarası.' }
       ];
 
+      document.getElementById('unCodeModalCode').textContent = `(un)  ${code}`;
       document.getElementById('unCodeModalBreakdown').innerHTML = cards.map(c => `
         <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200">
           <div class="font-mono-code font-extrabold text-sky-700 text-xs">${escapeHtml(c.k)}</div>
@@ -1826,7 +2311,6 @@
           <div class="text-slate-600 mt-0.5">${escapeHtml(c.d)}</div>
         </div>
       `).join('');
-
       document.getElementById('unCodeModal').classList.remove('hidden');
     }
 
@@ -1840,7 +2324,7 @@
        ========================================================================= */
     function runComplianceCheck() {
       const m = state.currentSubstance;
-      if (!m) return { allPassed: false, rules: [] };
+      if (!m) return { allPassed: false, rules: [], failedCount: 0 };
 
       const rules = [];
       const front = state.placed.front;
@@ -1927,7 +2411,6 @@
       let overlapIssue = false;
       for (let i = 0; i < front.length; i++) {
         const a = front[i];
-        // Gönderici bloğu (sol üst: x < 34%, y < 44%) veya UN bloğu (sol alt: x < 42%, y > 62%) üzerine gelme
         if ((a.xPct < 30 && a.yPct < 38) || (a.xPct < 36 && a.yPct > 62)) {
           overlapIssue = true;
         }
@@ -2055,7 +2538,7 @@
     }
 
     /* =========================================================================
-       11. KABUL SINAVI MODU
+       11. KABUL SINAVI MODU VE SEKME GEÇİŞİ (switchTab)
        ========================================================================= */
     function renderScenarioCards() {
       const grid = document.getElementById('scenarioListGrid');
@@ -2091,7 +2574,7 @@
 
       const passed = state.passedScenarioIds.has(sc.id);
       const stEl = document.getElementById('examScenarioStatus');
-      stEl.textContent = passed ? '✓ Tamamlandı' : 'Bekliyor';
+      stEl.textContent = passed ? '✓ Geçildi' : 'Bekliyor';
       stEl.className = passed
         ? 'px-2 py-0.5 text-[11px] font-bold rounded-full bg-emerald-100 text-emerald-800'
         : 'px-2 py-0.5 text-[11px] font-semibold rounded-full bg-slate-100 text-slate-600';
@@ -2103,27 +2586,89 @@
     }
 
     function toggleScenarioHint() {
-      document.getElementById('examHintBox').classList.toggle('hidden');
+      const box = document.getElementById('examHintBox');
+      if (box) box.classList.toggle('hidden');
     }
 
     function evaluateExamScenario() {
       const sc = state.senaryolar[state.currentScenarioIndex];
-      const check = runComplianceCheck();
+      if (!sc) return;
+      const result = runComplianceCheck();
       const box = document.getElementById('examResultBox');
       box.classList.remove('hidden');
 
-      if (check.allPassed) {
+      if (result.allPassed) {
         state.passedScenarioIds.add(sc.id);
         document.getElementById('examScoreBadge').textContent = `${state.passedScenarioIds.size}/${state.senaryolar.length}`;
-        box.className = 'mt-3 p-4 rounded-xl border bg-emerald-50 border-emerald-300 text-emerald-950 text-xs sm:text-sm';
-        box.innerHTML = `<div class="font-extrabold text-emerald-800 mb-1">🎉 TEBRİKLER! Koli IATA DGR Kabulünden Geçti.</div><p>Tüm etiketleme, yön oku, açı ve UN ambalaj kuralları eksiksiz sağlandı. Diğer senaryoya geçebilirsiniz.</p>`;
-        showToast(`Senaryo ${state.currentScenarioIndex + 1} başarıyla tamamlandı!`, 'success');
+        const stEl = document.getElementById('examScenarioStatus');
+        stEl.textContent = '✓ Geçildi';
+        stEl.className = 'px-2 py-0.5 text-[11px] font-bold rounded-full bg-emerald-100 text-emerald-800';
         renderScenarioCards();
+
+        const nextIdx = (state.currentScenarioIndex + 1) % state.senaryolar.length;
+        box.className = 'mt-3 p-4 rounded-xl border bg-emerald-50 border-emerald-300 text-emerald-950 text-xs sm:text-sm flex flex-wrap items-center justify-between gap-3';
+        box.innerHTML = `
+          <div>
+            <div class="font-extrabold text-emerald-800">🎉 TEBRİKLER! Koli IATA DGR Kabulünden Geçti.</div>
+            <p class="mt-0.5 text-emerald-700">${escapeHtml(sc.baslik)} başarıyla tamamlandı.</p>
+          </div>
+          <button onclick="loadExamScenario(${nextIdx})" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs">Sonraki Senaryo →</button>
+        `;
+        showToast('Senaryo başarıyla geçildi!', 'success');
       } else {
-        const failedList = check.rules.filter(r => !r.ok).map(r => `<li>• <strong>${escapeHtml(r.title)}:</strong> ${escapeHtml(r.detail)}</li>`).join('');
+        const failedList = result.rules.filter(r => !r.ok).map(r => `<li>✕ <strong>${escapeHtml(r.title)}:</strong> ${escapeHtml(r.detail)}</li>`).join('');
         box.className = 'mt-3 p-4 rounded-xl border bg-rose-50 border-rose-300 text-rose-950 text-xs sm:text-sm';
-        box.innerHTML = `<div class="font-extrabold text-rose-800 mb-1">✕ Koli Kabul Reddedildi (${check.failedCount} Hata)</div><ul class="space-y-1 mt-1">${failedList}</ul>`;
-        showToast('Eksik veya hatalı kurallar var, lütfen kontrol edin.', 'error');
+        box.innerHTML = `
+          <div class="font-extrabold text-rose-800">✕ KABUL REDDEDİLDİ — ${result.failedCount} Hata / Eksik Var</div>
+          <ul class="mt-2 space-y-1 text-xs text-rose-800">${failedList}</ul>
+        `;
+        showToast(`Kabul reddedildi (${result.failedCount} eksik/hata).`, 'error');
+      }
+    }
+
+    function switchTab(tab) {
+      state.activeTab = tab;
+      ['sandbox', 'exam', 'acceptance', 'matrix', 'data'].forEach(t => {
+        const btn = document.getElementById(`tabBtn-${t}`);
+        if (!btn) return;
+        btn.className = t === tab
+          ? 'tab-btn flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-[#0284c7] text-white shadow'
+          : 'tab-btn flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-300 hover:text-white hover:bg-slate-700/60';
+      });
+
+      const viewSim = document.getElementById('view-simulator');
+      const viewAcc = document.getElementById('view-acceptance');
+      const viewMatrix = document.getElementById('view-matrix');
+      const viewData = document.getElementById('view-data');
+      const examBanner = document.getElementById('examBanner');
+      const sandboxRow = document.getElementById('sandboxSubstanceRow');
+
+      viewSim.classList.add('hidden');
+      viewAcc.classList.add('hidden');
+      viewMatrix.classList.add('hidden');
+      viewData.classList.add('hidden');
+
+      if (tab === 'sandbox') {
+        viewSim.classList.remove('hidden');
+        examBanner.classList.add('hidden');
+        sandboxRow.classList.remove('hidden');
+        if (state.currentSubstance) {
+          document.getElementById('presetCargoSelect').value = state.currentSubstance.id;
+        }
+      } else if (tab === 'exam') {
+        viewSim.classList.remove('hidden');
+        examBanner.classList.remove('hidden');
+        sandboxRow.classList.add('hidden');
+        loadExamScenario(state.currentScenarioIndex);
+      } else if (tab === 'acceptance') {
+        viewAcc.classList.remove('hidden');
+        loadAcceptanceCase(state.activeAcceptanceIndex);
+      } else if (tab === 'matrix') {
+        viewMatrix.classList.remove('hidden');
+      } else if (tab === 'data') {
+        viewData.classList.remove('hidden');
+        renderJSONOutputs();
+        renderLocalCustomList();
       }
     }
 
@@ -2365,119 +2910,264 @@
     }
 
     /* =========================================================================
-       14. KOLİ PNG DIŞA AKTARMA VE YARDIMCI FONKSİYONLAR
+       14. KABUL / RED (ACCEPTANCE CHECK) + MİNİ DGD MOTORU
        ========================================================================= */
-    async function downloadBoxPNG() {
-      try {
-        const face = state.activeFace === '3d' ? 'front' : state.activeFace;
-        const canvas = document.createElement('canvas');
-        canvas.width = 900;
-        canvas.height = 675;
-        const ctx = canvas.getContext('2d');
+    function renderAcceptanceCasePills() {
+      const container = document.getElementById('acceptanceCasePills');
+      if (!container) return;
+      container.innerHTML = ACCEPTANCE_CASES.map((v, idx) => {
+        const isActive = idx === state.activeAcceptanceIndex;
+        const isPassed = state.passedAcceptanceIds.has(v.id);
+        return `
+          <button type="button" onclick="loadAcceptanceCase(${idx})"
+                  class="text-left p-2.5 rounded-xl border transition ${isActive ? 'border-[#0284c7] bg-sky-50 ring-2 ring-sky-200' : 'border-slate-200 bg-slate-50 hover:bg-slate-100'}">
+            <div class="flex items-center justify-between gap-1">
+              <span class="text-[10px] font-extrabold text-slate-500">VAKA ${idx + 1}</span>
+              <span class="text-[10px] font-bold px-1.5 py-0.5 rounded-full ${isPassed ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-200 text-slate-600'}">${isPassed ? '✓' : '•'}</span>
+            </div>
+            <div class="text-[11px] font-bold text-slate-900 truncate mt-0.5">${escapeHtml(v.baslik)}</div>
+          </button>
+        `;
+      }).join('');
+      document.getElementById('acceptanceScoreBadge').textContent = `${state.passedAcceptanceIds.size}/${ACCEPTANCE_CASES.length}`;
+    }
 
-        // Kraft arka plan
-        const grad = ctx.createLinearGradient(0, 0, 900, 675);
-        grad.addColorStop(0, '#d4b084');
-        grad.addColorStop(0.5, '#c8a477');
-        grad.addColorStop(1, '#b68c5c');
-        ctx.fillStyle = grad;
-        ctx.fillRect(0, 0, 900, 675);
+    function loadAcceptanceCase(idx) {
+      state.activeAcceptanceIndex = clamp(idx, 0, ACCEPTANCE_CASES.length - 1);
+      state.activeAcceptanceFace = 'front';
+      state.acceptanceDecision = null;
+      state.acceptanceReasons.clear();
 
-        // Koli bandı
-        ctx.fillStyle = 'rgba(155, 114, 65, 0.55)';
-        ctx.fillRect(0, 0, 900, 42);
+      const vaka = ACCEPTANCE_CASES[state.activeAcceptanceIndex];
+      document.getElementById('accCaseTitleBadge').textContent = `Vaka ${state.activeAcceptanceIndex + 1}: ${vaka.baslik}`;
+      document.getElementById('accRejectionReasonsBox').classList.add('hidden');
+      document.getElementById('accResultBox').classList.add('hidden');
+      document.getElementById('btnNextAccCase').classList.add('hidden');
 
-        if (face === 'front' && state.currentSubstance) {
-          const m = state.currentSubstance;
-          ctx.fillStyle = 'rgba(255,255,255,0.95)';
-          ctx.fillRect(28, 68, 280, 128);
-          ctx.fillStyle = '#0f172a';
-          ctx.font = 'bold 14px Inter, sans-serif';
-          ctx.fillText('SHIPPER: EGE HAVACILIK KİMYA A.Ş.', 40, 96);
-          ctx.font = '12px Inter, sans-serif';
-          ctx.fillText('İzmir Adnan Menderes Kargo, TR', 40, 116);
-          ctx.font = 'bold 14px Inter, sans-serif';
-          ctx.fillText('CONSIGNEE: LUFTHANSA CARGO HUB', 40, 152);
-          ctx.font = '12px Inter, sans-serif';
-          ctx.fillText('Frankfurt Airport (FRA), DE', 40, 172);
+      updateDecisionButtonsUI();
+      renderAcceptanceReasonsCheckboxes();
+      switchAcceptanceFace('front');
+      renderAcceptanceDGD(vaka);
+      renderAcceptanceCasePills();
+    }
 
-          ctx.fillStyle = '#0f172a';
-          ctx.font = 'bold 26px monospace';
-          ctx.fillText(m.un, 32, 545);
-          ctx.font = 'bold 18px Inter, sans-serif';
-          ctx.fillText(m.psn, 32, 572);
-          ctx.font = 'bold 14px Inter, sans-serif';
-          ctx.fillText(`Net Qty: ${m.miktar} | PG ${m.pg}`, 32, 595);
-          ctx.font = 'bold 15px monospace';
-          ctx.fillText(`u/n  ${getDynamicPackagingCode(m)}`, 32, 642);
-        }
+    function switchAcceptanceFace(face) {
+      state.activeAcceptanceFace = face;
+      ['front', 'left', 'right'].forEach(f => {
+        const btn = document.getElementById(`accFaceBtn-${f}`);
+        if (!btn) return;
+        btn.className = f === face
+          ? 'px-2.5 py-1 rounded-lg text-xs font-bold bg-white text-slate-900 shadow-sm transition'
+          : 'px-2.5 py-1 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition';
+      });
+      renderAcceptanceBox();
+    }
 
-        // Yerleştirilen SVG etiketleri çiz
-        for (const item of state.placed[face]) {
-          const meta = LABELS_CATALOG.find(l => l.id === item.labelId);
-          if (!meta) continue;
-          const img = await svgToImage(meta.svg);
-          const x = (item.xPct / 100) * 900;
-          const y = (item.yPct / 100) * 675;
-          const w = meta.width * item.scale * 1.5;
-          const h = meta.height * item.scale * 1.5;
-          const rotDeg = (meta.category === 'hazard' && !item.isDiamond) ? 45 : 0;
+    function renderAcceptanceBox() {
+      const vaka = ACCEPTANCE_CASES[state.activeAcceptanceIndex];
+      const face = state.activeAcceptanceFace;
+      const frontLayer = document.getElementById('accFrontMarkings');
+      const emptyHint = document.getElementById('accEmptySideHint');
+      const watermark = document.getElementById('accFaceWatermark');
+      const labelsLayer = document.getElementById('accLabelsLayer');
 
-          ctx.save();
-          ctx.translate(x + w / 2, y + h / 2);
-          ctx.rotate((rotDeg * Math.PI) / 180);
-          ctx.drawImage(img, -w / 2, -h / 2, w, h);
-          ctx.restore();
-        }
+      document.getElementById('accBoxUN').textContent = vaka.koli.un;
+      document.getElementById('accBoxPSN').textContent = vaka.koli.psn;
+      document.getElementById('accBoxQty').textContent = `Net Qty: ${vaka.koli.miktar} | PG ${vaka.koli.pg}`;
+      document.getElementById('accBoxCode').textContent = vaka.koli.ambalajKodu;
 
-        const a = document.createElement('a');
-        a.download = `dgr-koli-${face}.png`;
-        a.href = canvas.toDataURL('image/png');
-        a.click();
-        showToast('Koli görseli PNG olarak indirildi.', 'success');
-      } catch (err) {
-        showToast('PNG oluşturulurken bir hata oluştu.', 'error');
+      const faceLabels = vaka.koli.etiketler[face] || [];
+      if (face === 'front') {
+        frontLayer.classList.remove('hidden');
+        emptyHint.classList.add('hidden');
+        watermark.textContent = 'ÖN YÜZEY (MUAYENE)';
+      } else {
+        frontLayer.classList.add('hidden');
+        emptyHint.classList.toggle('hidden', faceLabels.length > 0);
+        watermark.textContent = face === 'left' ? 'SOL YAN YÜZEY' : 'SAĞ YAN YÜZEY';
+      }
+
+      labelsLayer.innerHTML = faceLabels.map(item => {
+        const meta = LABELS_CATALOG.find(l => l.id === item.labelId);
+        if (!meta) return '';
+        const rotDeg = (meta.category === 'hazard' && item.isDiamond === false) ? 45 : 0;
+        return `<div class="absolute" style="left:${item.xPct}%; top:${item.yPct}%; width:${meta.width}px; height:${meta.height}px; transform:rotate(${rotDeg}deg);">${meta.svg}</div>`;
+      }).join('');
+    }
+
+    function renderAcceptanceDGD(vaka) {
+      const d = vaka.dgd;
+      document.getElementById('dgdAwb').textContent = d.awb;
+      document.getElementById('dgdUn').textContent = d.un;
+      document.getElementById('dgdPsn').textContent = d.psn;
+      document.getElementById('dgdClass').textContent = d.sinif;
+      document.getElementById('dgdPg').textContent = d.pg;
+      document.getElementById('dgdQty').textContent = d.miktar;
+      document.getElementById('dgdPi').textContent = d.pi;
+      document.getElementById('dgdHandling').textContent = d.handling;
+      document.getElementById('dgdSignature').textContent = d.imzaliMi ? 'A. Yılmaz — 11.12.2026' : '— İMZA YOK —';
+      document.getElementById('dgdSignature').className = d.imzaliMi
+        ? 'mt-0.5 font-serif italic text-sm font-bold text-sky-900'
+        : 'mt-0.5 font-mono-code text-xs font-extrabold text-rose-600';
+
+      const paxBox = document.getElementById('dgdPaxBox');
+      const caoBox = document.getElementById('dgdCaoBox');
+      if (d.caoBeyanEdildi) {
+        paxBox.className = 'p-1.5 rounded border border-slate-300 dgd-crossed';
+        caoBox.className = 'p-1.5 rounded border-2 border-amber-500 bg-amber-50 text-amber-950';
+      } else {
+        paxBox.className = 'p-1.5 rounded border-2 border-emerald-600 bg-emerald-50 text-emerald-950';
+        caoBox.className = 'p-1.5 rounded border border-slate-300 dgd-crossed';
       }
     }
 
-    function svgToImage(svgStr) {
-      return new Promise((resolve, reject) => {
-        const blob = new Blob([svgStr], { type: 'image/svg+xml;charset=utf-8' });
-        const url = URL.createObjectURL(blob);
-        const img = new Image();
-        img.onload = () => { URL.revokeObjectURL(url); resolve(img); };
-        img.onerror = (e) => { URL.revokeObjectURL(url); reject(e); };
-        img.src = url;
-      });
+    function selectAcceptanceDecision(dec) {
+      state.acceptanceDecision = dec;
+      updateDecisionButtonsUI();
+      document.getElementById('accRejectionReasonsBox').classList.toggle('hidden', dec !== 'RED');
     }
 
-    function clamp(val, min, max) {
-      return Math.max(min, Math.min(max, val));
+    function updateDecisionButtonsUI() {
+      const btnAcc = document.getElementById('btnDecAccept');
+      const btnRej = document.getElementById('btnDecReject');
+      btnAcc.className = state.acceptanceDecision === 'KABUL'
+        ? 'p-3.5 rounded-xl border-2 border-emerald-600 bg-emerald-600 text-white font-extrabold text-sm shadow transition flex items-center justify-center gap-2'
+        : 'p-3.5 rounded-xl border-2 border-slate-200 bg-slate-50 hover:bg-emerald-50 hover:border-emerald-400 font-extrabold text-sm text-slate-800 transition flex items-center justify-center gap-2';
+      btnRej.className = state.acceptanceDecision === 'RED'
+        ? 'p-3.5 rounded-xl border-2 border-rose-600 bg-rose-600 text-white font-extrabold text-sm shadow transition flex items-center justify-center gap-2'
+        : 'p-3.5 rounded-xl border-2 border-slate-200 bg-slate-50 hover:bg-rose-50 hover:border-rose-400 font-extrabold text-sm text-slate-800 transition flex items-center justify-center gap-2';
     }
 
-    function escapeHtml(str) {
-      return String(str ?? '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
+    function renderAcceptanceReasonsCheckboxes() {
+      const grid = document.getElementById('accReasonsGrid');
+      grid.innerHTML = REJECTION_REASONS.map(r => `
+        <label class="flex items-start gap-2 p-2.5 rounded-xl bg-white border border-rose-200 hover:border-rose-400 cursor-pointer text-xs">
+          <input type="checkbox" onchange="toggleAcceptanceReason('${r.id}', this.checked)" class="mt-0.5 w-4 h-4 accent-rose-600 shrink-0" />
+          <span class="font-semibold text-slate-800">${escapeHtml(r.text)}</span>
+        </label>
+      `).join('');
     }
 
-    function showToast(msg, type = 'info') {
-      const container = document.getElementById('toastContainer');
-      const colors = {
-        success: 'bg-emerald-600 text-white',
-        error: 'bg-rose-600 text-white',
-        info: 'bg-slate-900 text-white'
+    function toggleAcceptanceReason(reasonId, checked) {
+      if (checked) state.acceptanceReasons.add(reasonId);
+      else state.acceptanceReasons.delete(reasonId);
+    }
+
+    // --- OTOMATİK ÇAPRAZ KONTROL MOTORU (!==, &&, || KURALLARI) ---
+    function denetleKabulRed(vaka) {
+      const hatalar = [];
+      const kontroller = [];
+
+      // 1. DGD ile Koli UN / Miktar Çapraz Kontrolü (!==)
+      const unFarkli = vaka.koli.un !== vaka.dgd.un;
+      const miktarFarkli = vaka.koli.miktar !== vaka.dgd.miktar;
+      if (unFarkli || miktarFarkli) {
+        hatalar.push('dgd_koli_uyusmazlik');
+        kontroller.push({ ok: false, text: `DGD–Koli Uyuşmazlığı: Koli (${vaka.koli.un}, ${vaka.koli.miktar}) !== DGD (${vaka.dgd.un}, ${vaka.dgd.miktar})` });
+      } else {
+        kontroller.push({ ok: true, text: `DGD ve Koli UN/Miktar bilgileri eşleşiyor (${vaka.koli.un}, ${vaka.koli.miktar}).` });
+      }
+
+      // 2. CAO Çapraz Kontrolü (=== ve &&)
+      if (vaka.dgd.caoBeyanEdildi === true && vaka.koli.caoEtiketiVar === false) {
+        hatalar.push('eksik_cao');
+        kontroller.push({ ok: false, text: 'DGD üzerinde Cargo Aircraft Only (CAO) seçili ancak kolide CAO etiketi yok!' });
+      } else {
+        kontroller.push({ ok: true, text: 'Uçak kısıtı ve CAO etiketi uyumlu.' });
+      }
+
+      // 3. Sıvı Madde Yön Oku Kontrolü (&& ve ||)
+      if (vaka.koli.siviMi === true && (!vaka.koli.solYonOkuVar || !vaka.koli.sagYonOkuVar)) {
+        hatalar.push('eksik_yon_oku');
+        kontroller.push({ ok: false, text: 'Sıvı madde olmasına rağmen Sol veya Sağ yan yüzeyde Yön Oku eksik!' });
+      } else {
+        kontroller.push({ ok: true, text: vaka.koli.siviMi ? 'Her iki yan yüzeyde Yön Oku mevcut.' : 'Katı/Batarya madde olduğu için Yön Oku gerekmiyor.' });
+      }
+
+      // 4. UN Ambalaj Grubu (X/Y/Z) Kontrolü
+      let ambalajOk = true;
+      if (vaka.koli.pg === 'I') ambalajOk = (vaka.koli.kutuHarfi === 'X');
+      else if (vaka.koli.pg === 'II') ambalajOk = (vaka.koli.kutuHarfi === 'X' || vaka.koli.kutuHarfi === 'Y');
+      if (!ambalajOk) {
+        hatalar.push('uygunsuz_ambalaj');
+        kontroller.push({ ok: false, text: `Uygunsuz UN Ambalajı: PG ${vaka.koli.pg} madde için '${vaka.koli.kutuHarfi}' grubu kutu kullanılamaz!` });
+      } else {
+        kontroller.push({ ok: true, text: `UN Ambalaj kodu (${vaka.koli.kutuHarfi}) PG ${vaka.koli.pg} için uygun.` });
+      }
+
+      // 5. 45° Baklava Açısı Kontrolü
+      if (vaka.koli.etiketAcisiDogruMu === false) {
+        hatalar.push('hatali_aci');
+        kontroller.push({ ok: false, text: 'Tehlike etiketi 45° baklava yerine 0° kare açıyla yapıştırılmış!' });
+      } else {
+        kontroller.push({ ok: true, text: 'Tehlike etiketleri doğru 45° baklava açısında.' });
+      }
+
+      // 6. DGD İmza Kontrolü
+      if (vaka.dgd.imzaliMi === false) {
+        hatalar.push('dgd_imza_eksik');
+        kontroller.push({ ok: false, text: 'DGD beyannamesinde gönderici imzası eksik!' });
+      } else {
+        kontroller.push({ ok: true, text: 'DGD beyannamesi gönderici tarafından imzalanmış.' });
+      }
+
+      return {
+        dogruKarar: hatalar.length === 0 ? 'KABUL' : 'RED',
+        hatalar,
+        kontroller
       };
-      const el = document.createElement('div');
-      el.className = `${colors[type] || colors.info} px-4 py-2.5 rounded-xl shadow-lg text-xs font-bold pointer-events-auto transition-opacity duration-300`;
-      el.textContent = msg;
-      container.appendChild(el);
-      setTimeout(() => {
-        el.style.opacity = '0';
-        setTimeout(() => el.remove(), 300);
-      }, 2800);
+    }
+
+    function evaluateAcceptanceDecision() {
+      if (!state.acceptanceDecision) {
+        showToast('Lütfen önce KABUL ET veya REDDET kararını seçin.', 'error');
+        return;
+      }
+      if (state.acceptanceDecision === 'RED' && state.acceptanceReasons.size === 0) {
+        showToast('Reddetme kararı için en az bir gerekçe işaretlemelisiniz.', 'error');
+        return;
+      }
+
+      const vaka = ACCEPTANCE_CASES[state.activeAcceptanceIndex];
+      const denetim = denetleKabulRed(vaka);
+      const userReasons = Array.from(state.acceptanceReasons).sort();
+      const expectedReasons = [...denetim.hatalar].sort();
+      const exactMatch = (state.acceptanceDecision === denetim.dogruKarar) &&
+                         (JSON.stringify(userReasons) === JSON.stringify(expectedReasons));
+
+      const box = document.getElementById('accResultBox');
+      box.classList.remove('hidden');
+
+      const checksHTML = denetim.kontroller.map(c =>
+        `<li class="${c.ok ? 'text-emerald-800' : 'text-rose-800 font-bold'}">${c.ok ? '✓' : '✕'} ${escapeHtml(c.text)}</li>`
+      ).join('');
+
+      if (exactMatch) {
+        state.passedAcceptanceIds.add(vaka.id);
+        renderAcceptanceCasePills();
+        box.className = 'p-4 rounded-xl border bg-emerald-50 border-emerald-300 text-emerald-950 text-xs sm:text-sm space-y-2';
+        box.innerHTML = `
+          <div class="font-extrabold text-emerald-800">🎉 DOĞRU KARAR! (${denetim.dogruKarar})</div>
+          <p class="text-slate-700">${escapeHtml(vaka.aciklama)}</p>
+          <ul class="space-y-1 pt-2 border-t border-emerald-200 text-xs">${checksHTML}</ul>
+        `;
+        showToast(`Vaka ${state.activeAcceptanceIndex + 1} başarıyla geçildi!`, 'success');
+      } else {
+        box.className = 'p-4 rounded-xl border bg-rose-50 border-rose-300 text-rose-950 text-xs sm:text-sm space-y-2';
+        box.innerHTML = `
+          <div class="font-extrabold text-rose-800">✕ YANLIŞ VEYA EKSİK KARAR — Doğru Karar: ${denetim.dogruKarar}</div>
+          <p class="text-slate-700">${escapeHtml(vaka.aciklama)}</p>
+          <ul class="space-y-1 pt-2 border-t border-rose-200 text-xs">${checksHTML}</ul>
+        `;
+        showToast('Kararınız veya seçtiğiniz red gerekçeleri eksik/hatalı.', 'error');
+      }
+
+      document.getElementById('btnNextAccCase').classList.remove('hidden');
+    }
+
+    function nextAcceptanceCase() {
+      const nextIdx = (state.activeAcceptanceIndex + 1) % ACCEPTANCE_CASES.length;
+      loadAcceptanceCase(nextIdx);
     }
 
     window.addEventListener('load', initApp);
