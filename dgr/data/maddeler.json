@@ -110,5 +110,21 @@
     "gerekliEtiketler": ["class2.1"],
     "ambalajKodu": "4G / Y15 / S / 26 / TR / TSE-602",
     "not": "Yanıcı gaz içeren aerosoller (PI 203). Ön yüzeyde 45 derece açılı Class 2.1 etiketi gerekir."
-  }
+  },
+  {
+  "id": "un1830",
+  "un": "UN 1830",
+  "psn": "SULPHURIC ACID",
+  "sinif": "8",
+  "ikincilSinif": null,
+  "pg": "II",
+  "hal": "Sıvı",
+  "miktar": "1 L",
+  "ucakKisiti": "Yolcu & Kargo Uçağı",
+  "caoGerekli": false,
+  "yonOkuGerekli": true,
+  "gerekliEtiketler": ["class8"],
+  "ambalajKodu": "4G / Y15 / S / 26 / TR / TSE-701",
+  "not": "Sınıf 8 aşındırıcı sıvı."
+}
 ]
